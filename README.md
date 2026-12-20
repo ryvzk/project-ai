@@ -1,4 +1,4 @@
-**# Project AI
+## Project AI
 
 An enterprise-grade, secure, local, and unrestricted AI interface featuring an admin-managed user authentication system, encrypted Supabase backend storage, live web search capabilities, and local execution via Ollama or OpenAI-compatible endpoints.
 
