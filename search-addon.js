@@ -1,6 +1,6 @@
 // Project AI search add-on. Loaded automatically by _worker.js. You never edit index.html.
 (function () {
-  const MAX_STEPS = 6, NUM_CTX = 8192;
+  const NUM_CTX = 8192;
 
   // ---- settings defaults -------------------------------------------------
   try {
@@ -97,7 +97,6 @@
     });
   };
 
-  // Tavily/Brave only. The old version sent the Brave key through a third-party proxy, which leaked it.
   runWebSearch = async function (query, maxResults = 4) {
     if (webSearchSettings.provider === 'brave') {
       if (!webSearchSettings.braveApiKey) throw new Error('No Brave API key set.');
@@ -111,38 +110,47 @@
     return (data.results || []).map(r => ({ title: r.title || 'Untitled', url: r.url || '', content: r.content || r.snippet || '' }));
   };
 
-  // ---- tools the model can call -------------------------------------------
-  const TOOLS = [
-    { type: 'function', function: { name: 'web_search', description: 'Search the web for current information: news, prices, recent events, or anything you are unsure about.', parameters: { type: 'object', properties: { query: { type: 'string' } }, required: ['query'] } } },
-    { type: 'function', function: { name: 'read_page', description: 'Fetch and read the full text of a web page URL taken from search results.', parameters: { type: 'object', properties: { url: { type: 'string' } }, required: ['url'] } } },
-    { type: 'function', function: { name: 'calculate', description: 'Evaluate a math expression exactly, for example (1234*5678)/12.', parameters: { type: 'object', properties: { expression: { type: 'string' } }, required: ['expression'] } } }
-  ];
-  const TOOL_RULES = 'You have tools. Use web_search for anything time-sensitive or that you are not sure about (news, prices, versions, recent events). Do not search for greetings, opinions or things you know well. After searching, use read_page on the 1-2 most relevant results before answering. Use calculate for arithmetic. Mention which sources you used. If a tool reports a problem, tell the user plainly.';
-
-  async function runTool(name, args, ctx) {
+  // ---- deterministic search helpers ---------------------------------------
+  async function rewriteSearchQuery(base, model, promptText) {
+    const sys = `Convert the user's message into a concise web search query (3 to 10 words). Today is ${new Date().toLocaleDateString()}. Reply with ONLY the search query, no quotes or explanation.`;
     try {
-      if (name === 'web_search') {
-        ctx.setStatus('Searching: ' + args.query);
-        const res = await searxSearch(String(args.query || ''));
-        res.forEach(x => ctx.hits.push({ title: x.title, url: x.url }));
-        return JSON.stringify(res.slice(0, 6).map(x => ({ title: x.title, url: x.url, snippet: (x.content || '').slice(0, 220) })));
+      let raw = '';
+      if (connSettings.apiType === 'ollama') {
+        const body = {
+          model,
+          messages: [{ role: 'system', content: sys }, { role: 'user', content: promptText }],
+          stream: false,
+          think: false,
+          options: { temperature: 0.1, num_predict: 32, num_ctx: NUM_CTX }
+        };
+        const post = b => fetch(base + '/api/chat', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(b) });
+        let r = await post(body);
+        if (!r.ok) { delete body.think; r = await post(body); }
+        if (r.ok) raw = (await r.json()).message?.content || '';
+      } else {
+        const r = await fetch(base + '/v1/chat/completions', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ model, messages: [{ role: 'system', content: sys }, { role: 'user', content: promptText }], temperature: 0.1, max_tokens: 32 })
+        });
+        if (r.ok) raw = (await r.json()).choices?.[0]?.message?.content || '';
       }
-      if (name === 'read_page') {
-        let host = args.url; try { host = new URL(args.url).hostname; } catch (e) {}
-        ctx.setStatus('Reading: ' + host);
-        const r = await authFetch('/api/fetch?url=' + encodeURIComponent(args.url));
-        if (!r.ok) return 'Could not read that page (error ' + r.status + '). Use the search snippets instead.';
-        const hit = ctx.hits.find(h => h.url === args.url);
-        ctx.read.push({ title: hit ? hit.title : host, url: args.url });
-        return (await r.text()).slice(0, 5000);
-      }
-      if (name === 'calculate') {
-        const expr = String(args.expression || '');
-        if (!/^[\d\s+\-*/().%,^]+$/.test(expr)) return 'Invalid expression';
-        return String(Function('"use strict";return (' + expr.replace(/\^/g, '**') + ')')());
-      }
-      return 'Unknown tool: ' + name;
-    } catch (e) { return 'Tool problem: ' + e.message; }
+      const cleaned = raw.replace(/<think>[\s\S]*?<\/think>/gi, '').replace(/["'\n\r]+/g, ' ').trim();
+      return cleaned && cleaned.length <= 160 ? cleaned : promptText;
+    } catch (e) {
+      return promptText;
+    }
+  }
+
+  async function fetchPageText(url, fallbackSnippet) {
+    try {
+      const r = await authFetch('/api/fetch?url=' + encodeURIComponent(url));
+      if (!r.ok) return (fallbackSnippet || '').slice(0, 3000);
+      const txt = (await r.text()).trim();
+      return txt ? txt.slice(0, 3000) : (fallbackSnippet || '').slice(0, 3000);
+    } catch (e) {
+      return (fallbackSnippet || '').slice(0, 3000);
+    }
   }
 
   // ---- sending a message ---------------------------------------------------
@@ -158,24 +166,53 @@
     const hasImages = chat.messages.filter(m => !m.pending).slice(-10).some(m => (m.attachments || []).some(a => a.type === 'image'));
     const base = (connSettings.baseUrl || '').replace(/\/$/, '');
     const model = hasImages ? getBestVisionModel(connSettings.modelName || 'qwen3:8b') : (connSettings.modelName || 'qwen3:8b');
-    const useTools = webSearchActive && connSettings.apiType === 'ollama' && webSearchSettings.provider === 'searxng' && !hasImages;
-    chat.messages.push({ role: 'assistant', content: hasImages ? 'analyzing image...' : (webSearchActive ? 'searching...' : 'thinking...'), pending: true });
+    const doSearch = webSearchActive && !!promptText && !hasImages;
+
+    chat.messages.push({ role: 'assistant', content: hasImages ? 'analyzing image...' : (doSearch ? 'Preparing search...' : 'thinking...'), pending: true });
     renderChat();
     const setStatus = t => { const last = chat.messages[chat.messages.length - 1]; if (last && last.pending) { last.content = t; renderChat(); } };
-    const ctx = { setStatus, hits: [], read: [] };
 
     try {
-      let snippetSources = null, searchNote = '';
+      let usedSources = null, searchNote = '';
       const systemPrompts = [GLOBAL_SYSTEM_PROMPT, `Current date: ${new Date().toLocaleDateString()}`];
       if (trainerMemory.length > 0) systemPrompts.push('Standing instructions:\n' + trainerMemory.join('\n'));
       if (chat.systemPrompt) systemPrompts.push('Chat instructions:\n' + chat.systemPrompt);
-      if (useTools) systemPrompts.push(TOOL_RULES);
-      else if (webSearchActive && promptText) {
+
+      if (doSearch) {
         try {
-          const res = webSearchSettings.provider === 'searxng' ? (await searxSearch(promptText)).slice(0, 5) : await runWebSearch(promptText, 4);
-          if (res.length) { snippetSources = res; systemPrompts.push('LIVE WEB SEARCH RESULTS:\n' + res.map((r, i) => `[${i + 1}] ${r.title} (${r.url})\n${r.content}`).join('\n\n')); }
-        } catch (e) { searchNote = '(Search unavailable: ' + e.message + ')\n\n'; }
+          const query = await rewriteSearchQuery(base, model, promptText);
+          setStatus('Searching: ' + query);
+          const results = webSearchSettings.provider === 'searxng'
+            ? await searxSearch(query)
+            : await runWebSearch(query, 4);
+
+          const top = (results || []).slice(0, 2);
+          if (!top.length) {
+            searchNote = '⚠️ Web search returned no results.\n\n';
+            systemPrompts.push('Web search returned no results. Tell the user you have no search results for this query. Never guess or invent names or facts.');
+          } else {
+            const pages = [];
+            for (const item of top) {
+              let host = item.url;
+              try { host = new URL(item.url).hostname; } catch (e) {}
+              setStatus('Reading: ' + host);
+              const text = await fetchPageText(item.url, item.content);
+              pages.push({ title: item.title || host, url: item.url, text });
+            }
+            usedSources = pages.map(p => ({ title: p.title, url: p.url }));
+            const formatted = pages.map((p, i) => `[${i + 1}] ${p.title} (${p.url})\n${p.text}`).join('\n\n');
+            systemPrompts.push(
+              'These search results are current and more reliable than your training memory. Answer using them. If they do not contain the answer, say so. Never guess or invent names or facts. Cite sources by number.\n\n' +
+              formatted
+            );
+          }
+        } catch (e) {
+          searchNote = '⚠️ Web search failed: ' + e.message + '\n\n';
+          systemPrompts.push('Web search failed and returned no search results. Tell the user you have no search results available. Never guess or invent names or facts.');
+        }
+        setStatus('Answering...');
       }
+
       const rawHistory = chat.messages.filter(m => !m.pending).slice(-10);
       let replyText = '';
 
@@ -188,26 +225,13 @@
           if (imgs.length) obj.images = imgs.map(i => i.data.includes(',') ? i.data.split(',')[1] : i.data);
           msgs.push(obj);
         });
-        const options = { temperature: chat.temperature ?? 0.5, num_ctx: NUM_CTX };
-        replyText = 'I ran out of search steps before finishing. Try asking again more simply.';
-        for (let step = 0; step < MAX_STEPS; step++) {
-          const body = { model, messages: msgs, stream: false, options };
-          if (useTools && step < MAX_STEPS - 1) body.tools = TOOLS;   // last step: force a plain answer
-          if (!webSearchSettings.think) body.think = false;           // fast mode: skip the long hidden thinking
-          const post = b => fetch(base + '/api/chat', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(b) });
-          let r = await post(body);
-          if (!r.ok && body.think === false) { delete body.think; r = await post(body); }   // some models reject the flag
-          if (!r.ok) throw new Error('HTTP ' + r.status);
-          const msg = (await r.json()).message || {};
-          msgs.push(msg);
-          if (!msg.tool_calls || !msg.tool_calls.length) { replyText = msg.content || '(no response)'; break; }
-          for (const call of msg.tool_calls) {
-            let a = call.function.arguments || {};
-            if (typeof a === 'string') { try { a = JSON.parse(a); } catch (e) { a = {}; } }
-            msgs.push({ role: 'tool', tool_name: call.function.name, content: String(await runTool(call.function.name, a, ctx)) });
-          }
-          setStatus('Thinking...');
-        }
+        const body = { model, messages: msgs, stream: false, options: { temperature: chat.temperature ?? 0.5, num_ctx: NUM_CTX } };
+        if (doSearch || !webSearchSettings.think) body.think = false;
+        const post = b => fetch(base + '/api/chat', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(b) });
+        let r = await post(body);
+        if (!r.ok && body.think === false) { delete body.think; r = await post(body); }
+        if (!r.ok) throw new Error('HTTP ' + r.status);
+        replyText = (await r.json()).message?.content || '(no response)';
       } else {
         const msgs = [{ role: 'system', content: systemPrompts.join('\n\n') }];
         rawHistory.forEach(m => msgs.push({ role: m.role, content: m.content || '' }));
@@ -215,9 +239,15 @@
         if (!r.ok) throw new Error('HTTP ' + r.status);
         replyText = (await r.json()).choices?.[0]?.message?.content || '(no response)';
       }
-      const sources = useTools ? (ctx.read.length ? ctx.read : ctx.hits.slice(0, 3)) : snippetSources;
-      chat.messages[chat.messages.length - 1] = { role: 'assistant', content: searchNote + replyText, sources: sources && sources.length ? sources.map(s => ({ title: s.title, url: s.url })) : null };
-    } catch (err) { chat.messages[chat.messages.length - 1] = { role: 'assistant', content: 'Error: ' + err.message }; }
+
+      chat.messages[chat.messages.length - 1] = {
+        role: 'assistant',
+        content: searchNote + replyText,
+        sources: usedSources
+      };
+    } catch (err) {
+      chat.messages[chat.messages.length - 1] = { role: 'assistant', content: 'Error: ' + err.message };
+    }
     saveChats(); renderSidebar(); renderChat(); document.getElementById('sendBtn').disabled = false; input.focus();
   };
 
