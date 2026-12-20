@@ -97,6 +97,13 @@ export default {
       if (url.pathname === '/api/fetch') return handleFetch(url);
       return json({ error: 'Not found' }, 404);
     }
-    return env.ASSETS.fetch(request); // everything else is your normal website
+    // Everything else is your normal website. We add the search add-on to the page automatically.
+    const res = await env.ASSETS.fetch(request);
+    if ((res.headers.get('content-type') || '').includes('text/html')) {
+      return new HTMLRewriter()
+        .on('body', { element(el) { el.append('<script src="/search-addon.js?v=1"></script>', { html: true }); } })
+        .transform(res);
+    }
+    return res;
   }
 };
