@@ -766,7 +766,7 @@ async function submitAuth() {
   const remember = authMode === 'signin' && document.getElementById("rememberDeviceChk").checked;
 
   if (authMode === "signup") {
-    if (!validUsername(rawIdentifier)) { authMessage("Username must be 3–20 characters: letters, numbers, !, _, ., or -.", true); return; }
+    if (!validUsername(rawIdentifier)) { authMessage("Username must be 3–20 characters, and can only contain letters and numbers.", true); return; }
     if (!validEmail(optionalEmail)) { authMessage("Please enter a valid email address.", true); return; }
     if (!validPassword(password)) { authMessage("Password must be 6+ chars with 1 special character.", true); return; }
     if (!inviteCode) { authMessage("An invite code is required to create an account.", true); return; }
