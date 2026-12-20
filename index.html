@@ -1119,7 +1119,7 @@ function renderSearchPanel() {
       <select id="searchProviderSelect">
         <option value="tavily" ${p === 'tavily' ? 'selected' : ''}>Tavily</option>
         <option value="brave" ${p === 'brave' ? 'selected' : ''}>Brave Search</option>
-        <option value="searxng" ${p === 'searxng' ? 'selected' : ''}>SearXNG (Self-Hosted)</option>
+        <option value="searxng" ${p === 'searxng' ? 'selected' : ''}>SearXNG</option>
       </select>
     </div>
     <div class="settings-row" id="tavilyKeyRow" style="display:${p === 'tavily' ? 'block' : 'none'};"><label>Tavily API Key</label><input id="tavilyApiKeyInput" placeholder="tvly-..." value="${escapeHtml(webSearchSettings.tavilyApiKey)}"></div>
