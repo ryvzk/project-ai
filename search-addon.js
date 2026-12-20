@@ -193,7 +193,10 @@
         for (let step = 0; step < MAX_STEPS; step++) {
           const body = { model, messages: msgs, stream: false, options };
           if (useTools && step < MAX_STEPS - 1) body.tools = TOOLS;   // last step: force a plain answer
-          const r = await fetch(base + '/api/chat', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+          if (!webSearchSettings.think) body.think = false;           // fast mode: skip the long hidden thinking
+          const post = b => fetch(base + '/api/chat', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(b) });
+          let r = await post(body);
+          if (!r.ok && body.think === false) { delete body.think; r = await post(body); }   // some models reject the flag
           if (!r.ok) throw new Error('HTTP ' + r.status);
           const msg = (await r.json()).message || {};
           msgs.push(msg);
@@ -222,4 +225,27 @@
   const oldBtn = document.getElementById('sendBtn'), newBtn = oldBtn.cloneNode(true);
   oldBtn.replaceWith(newBtn);
   newBtn.addEventListener('click', () => handleSend());
+
+  // ---- thinking toggle button, placed next to the globe button ----
+  const css = document.createElement('style');
+  css.textContent = `#thinkBtn{background:transparent;border:none;color:var(--muted);width:34px;height:34px;border-radius:50%;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;}
+    #thinkBtn:hover{background:rgba(255,255,255,0.08);color:#fff;}
+    #thinkBtn.active{background:#fff;color:#0d0d0d;}`;
+  document.head.appendChild(css);
+
+  const thinkBtn = document.createElement('button');
+  thinkBtn.id = 'thinkBtn'; thinkBtn.type = 'button';
+  thinkBtn.innerHTML = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6"/><path d="M10 22h4"/><path d="M12 2a7 7 0 0 0-4 12.7c.6.5 1 1.2 1 2V17h6v-.3c0-.8.4-1.5 1-2A7 7 0 0 0 12 2z"/></svg>';
+  const paintThink = () => {
+    thinkBtn.classList.toggle('active', !!webSearchSettings.think);
+    thinkBtn.title = webSearchSettings.think ? 'Thinking: ON (smarter, slower)' : 'Thinking: OFF (faster)';
+  };
+  thinkBtn.addEventListener('click', () => {
+    webSearchSettings.think = !webSearchSettings.think;
+    try { localStorage.setItem(SEARCH_KEY, JSON.stringify(webSearchSettings)); } catch (e) {}
+    paintThink();
+  });
+  const globe = document.getElementById('webSearchBtn');
+  globe.parentNode.insertBefore(thinkBtn, globe);
+  paintThink();
 })();
