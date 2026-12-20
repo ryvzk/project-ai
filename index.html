@@ -31,6 +31,16 @@
   }
   body { display: flex; }
 
+  #toastPopup {
+    position: fixed; top: 24px; left: 50%; transform: translateX(-50%) translateY(-16px);
+    background: #1a2e22; color: #4ade80; border: 1px solid rgba(74,222,128,0.4);
+    padding: 12px 20px; border-radius: 12px; font-size: 13.5px; font-weight: 600;
+    z-index: 30000; opacity: 0; pointer-events: none;
+    box-shadow: 0 12px 32px rgba(0,0,0,0.5);
+    transition: opacity 0.25s ease, transform 0.25s ease;
+  }
+  #toastPopup.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
   #splashScreen {
     position: fixed; inset: 0; background: #0d0d0d; z-index: 9999;
     display: flex; align-items: center; justify-content: center;
@@ -377,6 +387,8 @@
 </head>
 <body>
 
+<div id="toastPopup" role="status" aria-live="polite"></div>
+
 <div id="authGate">
   <div id="authCard">
     <div class="auth-logo">PA</div>
@@ -390,7 +402,7 @@
     <input id="authEmail" type="email" autocomplete="email" placeholder="Contact Email (optional)" style="display:none;">
     <input id="authPassword" type="password" autocomplete="current-password" placeholder="Password">
     <input id="authInviteCode" type="text" autocomplete="off" placeholder="Invite Code (required)" style="display:none; text-transform:uppercase;">
-    <label class="remember-row">
+    <label class="remember-row" id="rememberDeviceRow">
       <input type="checkbox" id="rememberDeviceChk">
       <span>Remember this device for 30 days</span>
     </label>
@@ -515,6 +527,15 @@ const COMMON_MODEL_PRESETS = [
   "huihui_ai/qwen3-abliterated:8b",
   "huihui_ai/deepseek-r1-abliterated:8b"
 ];
+
+function showToast(msg, duration = 3500) {
+  const el = document.getElementById('toastPopup');
+  if (!el) return;
+  el.textContent = msg;
+  el.classList.add('show');
+  clearTimeout(showToast._t);
+  showToast._t = setTimeout(() => el.classList.remove('show'), duration);
+}
 
 function getSavedPfp(uid) { return uid ? localStorage.getItem(PFP_KEY_PREFIX + uid) : null; }
 function savePfp(uid, dataUrl) {
@@ -650,7 +671,7 @@ function getBestVisionModel(preferredModel) {
   return availableModules.find(m => isVisionCapableModel(m)) || 'gemma3:12b';
 }
 function usernameEmail(u) { return u.trim().toLowerCase() + "@zsfxcvoxmhespcktjuow.supabase.co"; }
-function validUsername(u) { return /^[a-zA-Z0-9_]{3,24}$/.test(u); }
+function validUsername(u) { return /^[a-zA-Z0-9!_.-]{3,20}$/.test(u); }
 function validEmail(e) { return !e || /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e); }
 function validPassword(p) { return p.length >= 6 && /[^A-Za-z0-9]/.test(p); }
 function authMessage(msg, isError = false) { const el = document.getElementById("authMessage"); if (el) { el.textContent = msg; el.style.color = isError ? "var(--danger)" : "var(--muted)"; } }
@@ -659,15 +680,19 @@ function escapeHtml(str) { const d = document.createElement('div'); d.textConten
 function setAuthMode(mode) {
   authMode = mode;
   const isSignup = mode === 'signup';
+  const userInput = document.getElementById('authUsername');
   document.getElementById('authTabSignIn').classList.toggle('active', !isSignup);
   document.getElementById('authTabSignUp').classList.toggle('active', isSignup);
   document.getElementById('authHeading').textContent = isSignup ? 'Create an Account' : 'Sign In to Project AI';
   document.getElementById('authSubtext').textContent = isSignup ? 'Invite code required to register a new account.' : 'Welcome back. Enter your credentials to continue.';
-  document.getElementById('authUsername').placeholder = isSignup ? 'Choose a Username (3–24 chars)' : 'Username or Email';
+  userInput.placeholder = isSignup ? 'Choose a Username (3–20 chars)' : 'Username or Email';
+  userInput.maxLength = isSignup ? 20 : 100;
   document.getElementById('authPassword').placeholder = isSignup ? 'Password (6+ chars, 1 special char)' : 'Password';
   document.getElementById('authPassword').autocomplete = isSignup ? 'new-password' : 'current-password';
   document.getElementById('authEmail').style.display = isSignup ? 'block' : 'none';
   document.getElementById('authInviteCode').style.display = isSignup ? 'block' : 'none';
+  document.getElementById('rememberDeviceRow').style.display = isSignup ? 'none' : 'flex';
+  if (isSignup) document.getElementById('rememberDeviceChk').checked = false;
   document.getElementById('authSubmitBtn').textContent = isSignup ? 'Create Account' : 'Sign In';
   authMessage('');
 }
@@ -738,10 +763,10 @@ async function submitAuth() {
   const optionalEmail = document.getElementById("authEmail").value.trim();
   const password = document.getElementById("authPassword").value;
   const inviteCode = document.getElementById("authInviteCode").value.trim().toUpperCase();
-  const remember = document.getElementById("rememberDeviceChk").checked;
+  const remember = authMode === 'signin' && document.getElementById("rememberDeviceChk").checked;
 
   if (authMode === "signup") {
-    if (!validUsername(rawIdentifier)) { authMessage("Username must be 3–24 characters: letters, numbers, underscores.", true); return; }
+    if (!validUsername(rawIdentifier)) { authMessage("Username must be 3–20 characters: letters, numbers, !, _, ., or -.", true); return; }
     if (!validEmail(optionalEmail)) { authMessage("Please enter a valid email address.", true); return; }
     if (!validPassword(password)) { authMessage("Password must be 6+ chars with 1 special character.", true); return; }
     if (!inviteCode) { authMessage("An invite code is required to create an account.", true); return; }
@@ -758,8 +783,9 @@ async function submitAuth() {
     const newUid = result.data.user?.id || result.data.session.user?.id;
     if (newUid) await supabaseClient.rpc("consume_invite_code", { p_code: inviteCode, p_user_id: newUid });
 
-    saveRememberedSession(result.data.session, remember);
+    saveRememberedSession(null, false);
     await loadSignedInProfile(true);
+    showToast("Successfully created account");
     return;
   }
 
@@ -976,7 +1002,7 @@ function renderAccountPanel() {
     </div>
     <div class="settings-row">
       <label>Username</label>
-      <div style="display:flex; gap:8px;"><input id="accountUsernameInput" value="${escapeHtml(signedInProfile?.username || '')}" maxlength="24"><button class="settings-btn secondary" type="button" id="saveUsernameBtn">Save</button></div>
+      <div style="display:flex; gap:8px;"><input id="accountUsernameInput" value="${escapeHtml(signedInProfile?.username || '')}" maxlength="20"><button class="settings-btn secondary" type="button" id="saveUsernameBtn">Save</button></div>
       <div id="usernameStatus" style="margin-top:6px; font-size:12px;"></div>
     </div>
     <div class="info-line"><span class="label">Role</span><span>${escapeHtml(signedInProfile?.role || 'user')}</span></div>
@@ -1002,7 +1028,7 @@ function renderAccountPanel() {
   if (remPfp) remPfp.addEventListener('click', () => { savePfp(currentUserId, null); updateUserAvatars(); renderAccountPanel(); });
   document.getElementById('saveUsernameBtn').addEventListener('click', async () => {
     const newName = document.getElementById('accountUsernameInput').value.trim(), st = document.getElementById('usernameStatus');
-    if (!validUsername(newName)) { st.textContent = '3–24 chars: letters, numbers, underscores.'; st.style.color = 'var(--danger)'; return; }
+    if (!validUsername(newName)) { st.textContent = '3–20 chars: letters, numbers, !, _, ., or -.'; st.style.color = 'var(--danger)'; return; }
     const { data: { user } } = await supabaseClient.auth.getUser();
     const { error } = await supabaseClient.from('profiles').update({ username: newName }).eq('id', user.id).select('username');
     if (error) { st.textContent = error.message; st.style.color = 'var(--danger)'; return; }
@@ -1075,11 +1101,8 @@ function renderConnectionPanel() {
     else { cr.style.display = 'none'; ci.value = ms.value; connSettings.modelName = ms.value; updateConnectionUIState(); }
   });
   document.getElementById('connSaveBtn').addEventListener('click', () => {
-    syncFromInputs();
-    saveConnSettings();
-    updateConnectionUIState();
-    st.textContent = 'Connection settings saved.';
-    st.style.color = 'var(--success)';
+    syncFromInputs(); saveConnSettings(); updateConnectionUIState();
+    st.textContent = 'Connection settings saved.'; st.style.color = 'var(--success)';
   });
   document.getElementById('connConnectBtn').addEventListener('click', async () => {
     syncFromInputs();
