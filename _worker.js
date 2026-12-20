@@ -101,7 +101,7 @@ export default {
     const res = await env.ASSETS.fetch(request);
     if ((res.headers.get('content-type') || '').includes('text/html')) {
       return new HTMLRewriter()
-        .on('body', { element(el) { el.append('<script src="/search-addon.js?v=3"></script>', { html: true }); } })
+        .on('body', { element(el) { el.append('<script src="/search-addon.js?v=4"></script>', { html: true }); } })
         .transform(res);
     }
     return res;
