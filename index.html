@@ -189,20 +189,10 @@
     flex: 1; display: flex; flex-direction: column; min-width: 0; position: relative;
     background: var(--bg); transition: background 0.25s ease;
   }
-  #main.code-mode {
-    background: #0c0c0f;
-  }
-  #main.code-mode #inputBox {
-    background: #131318;
-    border-color: rgba(255,255,255,0.09);
-  }
-  #main.code-mode #inputBox:focus-within {
-    border-color: rgba(147,197,253,0.35);
-  }
-  #main.code-mode .user .msg {
-    background: #1b1b22;
-    border: 1px solid rgba(255,255,255,0.06);
-  }
+  #main.code-mode { background: #0c0c0f; }
+  #main.code-mode #inputBox { background: #131318; border-color: rgba(255,255,255,0.09); }
+  #main.code-mode #inputBox:focus-within { border-color: rgba(147,197,253,0.35); }
+  #main.code-mode .user .msg { background: #1b1b22; border: 1px solid rgba(255,255,255,0.06); }
   #topbar { display: flex; align-items: center; justify-content: space-between; padding: 12px 20px; min-height: 58px; z-index: 5; gap: 12px; }
   #topbarLeft { display: flex; align-items: center; gap: 10px; min-width: 0; }
   #toggleSidebarBtn {
@@ -242,8 +232,7 @@
   }
   .hero-logo-box.code-hero {
     background: linear-gradient(145deg, #1e1e26 0%, #101015 100%);
-    color: #f4f4f5;
-    border: 1px solid rgba(255,255,255,0.14);
+    color: #f4f4f5; border: 1px solid rgba(255,255,255,0.14);
     box-shadow: 0 12px 32px rgba(0,0,0,0.65);
   }
   #heroState h1 { margin: 0 0 4px; font-size: 32px; font-weight: 700; letter-spacing: -0.6px; color: #ffffff; }
@@ -549,7 +538,7 @@
     padding: 12px 14px; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; gap: 12px;
   }
   .location-card.current { border-color: rgba(34,197,94,0.4); }
-  .loc-title { font-size: 13.5px; font-weight: 600; color: #fff; }
+  .loc-title { font-size: 13.5px; font-weight: 600; color: #fff; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
   .loc-meta { font-size: 12px; color: var(--muted); margin-top: 3px; }
   .loc-badge { font-size: 10.5px; padding: 2px 8px; border-radius: 999px; background: rgba(34,197,94,0.14); color: #4ade80; font-weight: 600; }
 
@@ -726,13 +715,12 @@ setTimeout(() => { const s = document.getElementById('splashScreen'); if (s) s.c
 const SUPABASE_URL = "https://zsfxcvoxmhespcktjuow.supabase.co";
 const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_hsEa-hsoHGJMRwZNYItNxg_70T0z3an";
 const REMEMBER_KEY = "pjai_remember_session_v1";
-const LOCATIONS_KEY_PREFIX = "pjai_login_locations_v1_";
 const DEVICE_ID_KEY = "pjai_device_id_v1";
 const PFP_KEY_PREFIX = "pjai_pfp_v1_";
-const MEMORY_KEY = "local_ai_trainer_memory_v3";
-const SEARCH_KEY = "local_ai_search_v4";
-const CONN_KEY = "pjai_conn_settings_v1";
-const APP_VERSION = "1.18";
+const LEGACY_MEMORY_KEY = "local_ai_trainer_memory_v3";
+const LEGACY_SEARCH_KEY = "local_ai_search_v4";
+const LEGACY_CONN_KEY = "pjai_conn_settings_v1";
+const APP_VERSION = "1.19";
 const NUM_CTX = 8192;
 const MAX_TEXT_ATTACHMENT_CHARS = 12000;
 
@@ -775,16 +763,9 @@ function safeStorageSet(key, value, label = 'data') {
     localStorage.setItem(key, value);
     return true;
   } catch (err) {
-    showToast(`Could not save ${label} to browser storage (${err.name || 'QuotaExceeded'}). Export or delete old chats/images.`, 'error', 6500);
+    showToast(`Could not save ${label} to browser storage (${err.name || 'QuotaExceeded'}).`, 'warn', 5000);
     return false;
   }
-}
-
-function getSavedPfp(uid) { return uid ? localStorage.getItem(PFP_KEY_PREFIX + uid) : null; }
-function savePfp(uid, dataUrl) {
-  if (!uid) return;
-  if (dataUrl) safeStorageSet(PFP_KEY_PREFIX + uid, dataUrl, 'profile picture');
-  else localStorage.removeItem(PFP_KEY_PREFIX + uid);
 }
 
 function getDeviceId() {
@@ -794,6 +775,10 @@ function getDeviceId() {
     safeStorageSet(DEVICE_ID_KEY, id, 'device ID');
   }
   return id;
+}
+
+function getSessionKey(uid) {
+  return (uid || currentUserId || 'guest') + ':' + getDeviceId();
 }
 
 function getBrowserDeviceLabel() {
@@ -806,6 +791,27 @@ function getBrowserDeviceLabel() {
 function getUserInitials(name) {
   const parts = (name || 'PA').trim().split(/[\s_.-]+/).filter(Boolean);
   return parts.length >= 2 ? (parts[0][0] + parts[1][0]).toUpperCase() : (name || 'PA').slice(0, 2).toUpperCase();
+}
+
+function compressImageDataUrl(dataUrl, maxDim = 200, quality = 0.82) {
+  return new Promise((resolve) => {
+    const img = new Image();
+    img.onload = () => {
+      let w = img.width, h = img.height;
+      if (w > maxDim || h > maxDim) {
+        if (w >= h) { h = Math.round(h * (maxDim / w)); w = maxDim; }
+        else { w = Math.round(w * (maxDim / h)); h = maxDim; }
+      }
+      const canvas = document.createElement('canvas');
+      canvas.width = w; canvas.height = h;
+      const ctx = canvas.getContext('2d');
+      ctx.drawImage(img, 0, 0, w, h);
+      try { resolve(canvas.toDataURL('image/jpeg', quality)); }
+      catch (e) { resolve(dataUrl); }
+    };
+    img.onerror = () => resolve(dataUrl);
+    img.src = dataUrl;
+  });
 }
 
 function createNativeSupabaseClient(url, anonKey) {
@@ -845,19 +851,22 @@ function createNativeSupabaseClient(url, anonKey) {
       if (!res.ok) return { data: null, error: { message: data.msg || data.message || 'Password update failed.' } };
       return { data: { user: data }, error: null };
     },
-    async signOut() {
-      if (currentSession && currentSession.access_token) { try { await fetch(url + '/auth/v1/logout', { method: 'POST', headers: headers() }); } catch (e) {} }
+    async signOut(scope = 'local') {
+      if (currentSession && currentSession.access_token) {
+        try { await fetch(url + '/auth/v1/logout?scope=' + encodeURIComponent(scope), { method: 'POST', headers: headers() }); } catch (e) {}
+      }
       currentSession = null; return { error: null };
     }
   };
   function from(table) {
-    let filters = [], selectCols = '*', orderCol = null, orderAsc = true, isSingle = false, method = 'GET', bodyObj = null;
+    let filters = [], selectCols = '*', orderCol = null, orderAsc = true, isSingle = false, method = 'GET', bodyObj = null, upsertConflict = null;
     const builder = {
       select(cols = '*') { selectCols = cols; return builder; },
       eq(col, val) { filters.push(`${encodeURIComponent(col)}=eq.${encodeURIComponent(val)}`); return builder; },
       order(col, opts = {}) { orderCol = col; orderAsc = opts.ascending !== false; return builder; },
       single() { isSingle = true; return builder; },
       insert(vals) { method = 'POST'; bodyObj = vals; return builder; },
+      upsert(vals, onConflict) { method = 'POST'; bodyObj = vals; upsertConflict = onConflict || null; return builder; },
       update(vals) { method = 'PATCH'; bodyObj = vals; return builder; },
       delete() { method = 'DELETE'; return builder; },
       async then(resolve) {
@@ -866,16 +875,27 @@ function createNativeSupabaseClient(url, anonKey) {
           if (selectCols && method !== 'DELETE') params.push('select=' + encodeURIComponent(selectCols));
           filters.forEach(f => params.push(f));
           if (orderCol && method === 'GET') params.push(`order=${encodeURIComponent(orderCol)}.${orderAsc ? 'asc' : 'desc'}`);
+          if (upsertConflict) params.push('on_conflict=' + encodeURIComponent(upsertConflict));
+          const prefer = upsertConflict
+            ? 'resolution=merge-duplicates,return=representation'
+            : ((method === 'PATCH' || method === 'POST') ? 'return=representation' : null);
           const res = await fetch(`${url}/rest/v1/${table}${params.length ? '?' + params.join('&') : ''}`, {
-            method, headers: headers((method === 'PATCH' || method === 'POST') ? { 'Prefer': 'return=representation' } : {}),
+            method,
+            headers: headers(prefer ? { 'Prefer': prefer } : {}),
             body: bodyObj ? JSON.stringify(bodyObj) : undefined
           });
           const text = await res.text();
           let data = text ? JSON.parse(text) : null;
-          if (!res.ok) { resolve({ data: null, error: { message: (data && (data.message || data.hint)) || ('Database error ' + res.status) } }); return; }
-          if (isSingle) { data = Array.isArray(data) ? (data[0] || null) : data; if (!data) { resolve({ data: null, error: { message: 'Row not found' } }); return; } }
+          if (!res.ok) {
+            resolve({ data: null, error: { status: res.status, message: (data && (data.message || data.hint)) || ('Database error ' + res.status) } });
+            return;
+          }
+          if (isSingle) {
+            data = Array.isArray(data) ? (data[0] || null) : data;
+            if (!data) { resolve({ data: null, error: { status: 404, message: 'Row not found' } }); return; }
+          }
           resolve({ data, error: null });
-        } catch (err) { resolve({ data: null, error: { message: err.message } }); }
+        } catch (err) { resolve({ data: null, error: { status: 0, message: err.message } }); }
       }
     };
     return builder;
@@ -884,27 +904,34 @@ function createNativeSupabaseClient(url, anonKey) {
     try {
       const res = await fetch(`${url}/rest/v1/rpc/${fnName}`, { method: 'POST', headers: headers(), body: JSON.stringify(params) });
       const text = await res.text(); const data = text ? JSON.parse(text) : null;
-      if (!res.ok) return { data: null, error: { message: (data && data.message) || ('RPC error ' + res.status) } };
+      if (!res.ok) return { data: null, error: { status: res.status, message: (data && data.message) || ('RPC error ' + res.status) } };
       return { data, error: null };
-    } catch (err) { return { data: null, error: { message: err.message } }; }
+    } catch (err) { return { data: null, error: { status: 0, message: err.message } }; }
   }
   return { auth, from, rpc };
 }
 
 const supabaseClient = createNativeSupabaseClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
 
+const DEFAULT_CONN = () => ({ baseUrl: '', apiType: 'ollama', modelName: 'qwen3:8b' });
+const DEFAULT_SEARCH = () => ({ provider: 'searxng', tunnelUrl: '', tavilyApiKey: '', braveApiKey: '', think: false, enabledByDefault: false });
+
 let signedInProfile = null, currentUserId = null, authMode = 'signin', chats = [], activeChatId = null;
-let currentView = 'chat'; // 'chat' | 'workspace'
-let pendingChatMode = 'normal'; // 'normal' | 'code'
+let currentView = 'chat';
+let pendingChatMode = 'normal';
 let selectedChatIds = new Set();
-let workspaceFilter = 'all'; // 'all' | 'pinned' | 'code'
+let workspaceFilter = 'all';
 let connected = false, availableModules = [], pendingAttachments = [], trainerMemory = [], searchQuery = '';
-let webSearchSettings = { provider: 'searxng', tunnelUrl: '', tavilyApiKey: '', braveApiKey: '', think: false, enabledByDefault: false };
+let webSearchSettings = DEFAULT_SEARCH();
 let webSearchActive = false;
-let connSettings = { baseUrl: '', apiType: 'ollama', modelName: 'qwen3:8b' };
+let connSettings = DEFAULT_CONN();
+let currentAvatarUrl = null;
 let isGenerating = false;
 let activeAbortController = null;
 let editingMsgIdx = null;
+let cloudSyncTimer = null;
+let lastCloudUpdatedAt = null;
+let cloudSyncErrorNotified = false;
 
 function normTunnel(v) {
   try { return new URL((v || '').trim()).origin; } catch (e) { return ''; }
@@ -990,6 +1017,14 @@ async function refreshAuthSession() {
   } catch (e) { return false; }
 }
 
+async function dbWithAuthRetry(fn) {
+  let res = await fn();
+  if (res && res.error && res.error.status === 401 && await refreshAuthSession()) {
+    res = await fn();
+  }
+  return res;
+}
+
 async function authFetch(path, options = {}) {
   const go = () => {
     const s = supabaseClient.auth.getSession();
@@ -1002,8 +1037,259 @@ async function authFetch(path, options = {}) {
   return r;
 }
 
-function loadConnSettings() { try { const raw = localStorage.getItem(CONN_KEY); if (raw) connSettings = Object.assign(connSettings, JSON.parse(raw)); } catch (e) {} }
-function saveConnSettings() { safeStorageSet(CONN_KEY, JSON.stringify(connSettings), 'connection settings'); }
+/* PER-USER LOCAL CACHE KEYS + ACCOUNT CLOUD SYNC */
+function getChatsStorageKey(uid = currentUserId) { return uid ? ('local_ai_chats_v3_' + uid) : 'local_ai_chats_v3_guest'; }
+function getConnStorageKey(uid = currentUserId) { return uid ? ('pjai_conn_settings_v2_' + uid) : LEGACY_CONN_KEY; }
+function getSearchStorageKey(uid = currentUserId) { return uid ? ('pjai_search_settings_v2_' + uid) : LEGACY_SEARCH_KEY; }
+function getMemoryStorageKey(uid = currentUserId) { return uid ? ('pjai_trainer_memory_v2_' + uid) : LEGACY_MEMORY_KEY; }
+function getPfpStorageKey(uid = currentUserId) { return uid ? (PFP_KEY_PREFIX + uid) : null; }
+
+function loadLocalAccountCache(uid) {
+  try { chats = JSON.parse(localStorage.getItem(getChatsStorageKey(uid)) || '[]'); } catch (e) { chats = []; }
+  try {
+    const rawC = localStorage.getItem(getConnStorageKey(uid)) || localStorage.getItem(LEGACY_CONN_KEY);
+    connSettings = Object.assign(DEFAULT_CONN(), rawC ? JSON.parse(rawC) : {});
+  } catch (e) { connSettings = DEFAULT_CONN(); }
+  try {
+    const rawS = localStorage.getItem(getSearchStorageKey(uid)) || localStorage.getItem(LEGACY_SEARCH_KEY);
+    const parsedS = rawS ? JSON.parse(rawS) : {};
+    webSearchSettings = Object.assign(DEFAULT_SEARCH(), parsedS);
+    if (!parsedS.tunnelUrl && parsedS.searxngUrl) webSearchSettings.tunnelUrl = parsedS.searxngUrl;
+    if (!parsedS.provider && !parsedS.tavilyApiKey && !parsedS.braveApiKey) webSearchSettings.provider = 'searxng';
+  } catch (e) { webSearchSettings = DEFAULT_SEARCH(); }
+  try {
+    const rawM = localStorage.getItem(getMemoryStorageKey(uid)) || localStorage.getItem(LEGACY_MEMORY_KEY);
+    trainerMemory = rawM ? JSON.parse(rawM) : [];
+  } catch (e) { trainerMemory = []; }
+  currentAvatarUrl = uid ? localStorage.getItem(getPfpStorageKey(uid)) : null;
+  webSearchActive = !!webSearchSettings.enabledByDefault;
+  const btn = document.getElementById('webSearchBtn'); if (btn) btn.classList.toggle('active', webSearchActive);
+  paintThinkBtn();
+}
+
+function writeLocalAccountCache(uid) {
+  if (!uid) return;
+  safeStorageSet(getChatsStorageKey(uid), JSON.stringify(chats), 'chat history');
+  safeStorageSet(getConnStorageKey(uid), JSON.stringify(connSettings), 'connection settings');
+  safeStorageSet(getSearchStorageKey(uid), JSON.stringify(webSearchSettings), 'search settings');
+  safeStorageSet(getMemoryStorageKey(uid), JSON.stringify(trainerMemory), 'Trainer memories');
+  if (currentAvatarUrl) safeStorageSet(getPfpStorageKey(uid), currentAvatarUrl, 'profile picture');
+  else localStorage.removeItem(getPfpStorageKey(uid));
+}
+
+async function flushCloudSync() {
+  if (!currentUserId || !signedInProfile) return false;
+  clearTimeout(cloudSyncTimer);
+  cloudSyncTimer = null;
+  const nowIso = new Date().toISOString();
+  const payload = {
+    user_id: currentUserId,
+    chats,
+    conn_settings: connSettings,
+    search_settings: webSearchSettings,
+    trainer_memory: trainerMemory,
+    avatar_url: currentAvatarUrl || null,
+    updated_at: nowIso
+  };
+  const { data, error } = await dbWithAuthRetry(() =>
+    supabaseClient.from('user_data').upsert(payload, 'user_id').select('updated_at').single()
+  );
+  if (error) {
+    if (!cloudSyncErrorNotified) {
+      cloudSyncErrorNotified = true;
+      showToast('Account sync failed: ' + error.message, 'error', 6000);
+    }
+    return false;
+  }
+  cloudSyncErrorNotified = false;
+  lastCloudUpdatedAt = (data && data.updated_at) || nowIso;
+  return true;
+}
+
+function scheduleCloudSync(immediate = false) {
+  if (!currentUserId || !signedInProfile) return;
+  if (immediate) { flushCloudSync(); return; }
+  clearTimeout(cloudSyncTimer);
+  cloudSyncTimer = setTimeout(() => { flushCloudSync(); }, 500);
+}
+
+async function loadCloudUserData(uid, isRefresh = false) {
+  if (!uid) return;
+  if (!isRefresh) loadLocalAccountCache(uid);
+  const { data, error } = await dbWithAuthRetry(() =>
+    supabaseClient.from('user_data').select('chats, conn_settings, search_settings, trainer_memory, avatar_url, updated_at').eq('user_id', uid).single()
+  );
+
+  if (error) {
+    if (error.status === 404) {
+      // First time syncing this account: upload any existing local data
+      await flushCloudSync();
+    } else if (!isRefresh && !cloudSyncErrorNotified) {
+      cloudSyncErrorNotified = true;
+      showToast('Could not load account cloud sync: ' + error.message, 'warn', 6000);
+    }
+    return;
+  }
+
+  if (isRefresh && lastCloudUpdatedAt && data.updated_at && data.updated_at <= lastCloudUpdatedAt) {
+    return;
+  }
+
+  const cloudChats = Array.isArray(data.chats) ? data.chats : [];
+  const cloudConn = data.conn_settings && typeof data.conn_settings === 'object' ? data.conn_settings : {};
+  const cloudSearch = data.search_settings && typeof data.search_settings === 'object' ? data.search_settings : {};
+  const cloudMemory = Array.isArray(data.trainer_memory) ? data.trainer_memory : [];
+
+  // If cloud is completely empty on first login but this device had local data, push local up
+  const cloudIsEmpty = !cloudChats.length && !cloudConn.baseUrl && !cloudSearch.tunnelUrl && !cloudSearch.tavilyApiKey && !cloudSearch.braveApiKey && !cloudMemory.length && !data.avatar_url;
+  const localHasData = chats.length > 0 || !!connSettings.baseUrl || !!webSearchSettings.tunnelUrl || !!webSearchSettings.tavilyApiKey || !!webSearchSettings.braveApiKey || trainerMemory.length > 0 || !!currentAvatarUrl;
+  if (!isRefresh && cloudIsEmpty && localHasData) {
+    await flushCloudSync();
+    return;
+  }
+
+  chats = cloudChats;
+  connSettings = Object.assign(DEFAULT_CONN(), cloudConn);
+  webSearchSettings = Object.assign(DEFAULT_SEARCH(), cloudSearch);
+  trainerMemory = cloudMemory;
+  currentAvatarUrl = data.avatar_url || null;
+  lastCloudUpdatedAt = data.updated_at || null;
+
+  if (activeChatId && !chats.some(c => c.id === activeChatId)) activeChatId = null;
+  writeLocalAccountCache(uid);
+  updateUserAvatars();
+  paintThinkBtn();
+  updateConnectionUIState();
+  renderSidebar();
+  if (!isGenerating && editingMsgIdx === null) renderChat();
+}
+
+/* CLOUD-SYNCED LOGIN LOCATIONS & REMOTE SIGN-OUT */
+async function registerOrUpdateLoginSession(uid, isFreshLogin = false) {
+  if (!uid) return;
+  const session_key = getSessionKey(uid);
+  const device_id = getDeviceId();
+  const device = getBrowserDeviceLabel();
+  const timezone = Intl.DateTimeFormat().resolvedOptions().timeZone || 'Unknown TZ';
+  const nowIso = new Date().toISOString();
+
+  const baseRow = {
+    session_key,
+    user_id: uid,
+    device_id,
+    device,
+    location: timezone,
+    ip: '',
+    timezone,
+    last_active: nowIso
+  };
+  if (isFreshLogin) baseRow.revoked = false;
+
+  // Register immediately so the device shows up on all other devices right away
+  await dbWithAuthRetry(() =>
+    supabaseClient.from('login_sessions').upsert(baseRow, 'session_key')
+  );
+
+  // Enrich with city/region/IP in background
+  try {
+    const r = await fetch('https://ipapi.co/json/', { signal: AbortSignal.timeout(3500) });
+    if (r.ok) {
+      const geo = await r.json();
+      const parts = [geo.city, geo.region, geo.country_code].filter(Boolean);
+      const location = parts.length ? parts.join(', ') : timezone;
+      const ip = geo.ip || '';
+      await dbWithAuthRetry(() =>
+        supabaseClient.from('login_sessions').update({ location, ip, last_active: new Date().toISOString() }).eq('session_key', session_key)
+      );
+      if (settingsOverlay.classList.contains('open') && activeSettingsPanel === 'locations') {
+        renderLocationsPanel();
+      }
+    }
+  } catch (e) {}
+}
+
+async function verifyCurrentSessionActive(uid = currentUserId) {
+  if (!uid) return true;
+  const session_key = getSessionKey(uid);
+  const { data, error } = await dbWithAuthRetry(() =>
+    supabaseClient.from('login_sessions').select('revoked').eq('session_key', session_key).single()
+  );
+  if (error) return true; // If offline or SQL not set up yet, don't force logout
+  if (data && data.revoked === true) {
+    await forceLocalSignOut('This device was signed out from another location.');
+    return false;
+  }
+  return true;
+}
+
+async function forceLocalSignOut(noticeMsg) {
+  stopGeneration();
+  clearTimeout(cloudSyncTimer);
+  saveRememberedSession(null, false);
+  await supabaseClient.auth.signOut('local');
+  resetClientAccountState();
+  if (noticeMsg) {
+    authMessage(noticeMsg, true);
+    showToast(noticeMsg, 'warn', 5000);
+  }
+}
+
+function resetClientAccountState() {
+  signedInProfile = null; currentUserId = null;
+  chats = []; activeChatId = null;
+  pendingAttachments = []; trainerMemory = [];
+  connSettings = DEFAULT_CONN();
+  webSearchSettings = DEFAULT_SEARCH();
+  webSearchActive = false;
+  connected = false; availableModules = [];
+  currentAvatarUrl = null; lastCloudUpdatedAt = null; cloudSyncErrorNotified = false;
+  editingMsgIdx = null; currentView = 'chat'; pendingChatMode = 'normal'; selectedChatIds.clear();
+  document.getElementById('main').classList.remove('code-mode');
+  document.getElementById('settingsOverlay').classList.remove('open');
+  document.getElementById('chatList').innerHTML = '';
+  document.getElementById('chat').innerHTML = '';
+  document.getElementById('chatTitleDisplay').textContent = '';
+  document.getElementById('authUsername').value = '';
+  document.getElementById('authEmail').value = '';
+  document.getElementById('authPassword').value = '';
+  document.getElementById('authInviteCode').value = '';
+  updateUserAvatars();
+  paintThinkBtn();
+  updateConnectionUIState();
+  setAuthMode('signin');
+  document.getElementById("authGate").style.display = "flex";
+}
+
+function getSavedPfp() { return currentAvatarUrl; }
+function savePfp(uid, dataUrl) {
+  currentAvatarUrl = dataUrl || null;
+  if (uid) {
+    if (currentAvatarUrl) safeStorageSet(getPfpStorageKey(uid), currentAvatarUrl, 'profile picture');
+    else localStorage.removeItem(getPfpStorageKey(uid));
+    scheduleCloudSync(true);
+  }
+}
+
+function saveChats() {
+  if (!currentUserId) return;
+  safeStorageSet(getChatsStorageKey(currentUserId), JSON.stringify(chats), 'chat history');
+  scheduleCloudSync(false);
+}
+function saveMemory() {
+  if (!currentUserId) return;
+  safeStorageSet(getMemoryStorageKey(currentUserId), JSON.stringify(trainerMemory), 'Trainer memories');
+  scheduleCloudSync(true);
+}
+function saveConnSettings() {
+  if (!currentUserId) return;
+  safeStorageSet(getConnStorageKey(currentUserId), JSON.stringify(connSettings), 'connection settings');
+  scheduleCloudSync(true);
+}
+function saveSearchSettings() {
+  if (!currentUserId) return;
+  safeStorageSet(getSearchStorageKey(currentUserId), JSON.stringify(webSearchSettings), 'search settings');
+  scheduleCloudSync(true);
+}
 
 function isVisionCapableModel(name) { return /vl|llava|bakllava|moondream|minicpm-v|vision|gemma3|gemma4|pixtral|granite3\.2-vision|llama3\.2-vision|qwen2\.5vl|qwen3-vl/i.test(name || ''); }
 function getBestVisionModel(preferredModel) {
@@ -1053,32 +1339,17 @@ function loadRememberedSession() {
   } catch (e) { localStorage.removeItem(REMEMBER_KEY); return null; }
 }
 
-function getLocationsStorageKey(uid) { return LOCATIONS_KEY_PREFIX + (uid || currentUserId || 'guest'); }
-function getSavedLoginLocations(uid) { try { return JSON.parse(localStorage.getItem(getLocationsStorageKey(uid)) || '[]'); } catch (e) { return []; } }
-function saveLoginLocations(list, uid) { safeStorageSet(getLocationsStorageKey(uid), JSON.stringify(list.slice(0, 25)), 'login locations'); }
-async function recordLoginLocation(uid) {
-  const deviceId = getDeviceId(), tz = Intl.DateTimeFormat().resolvedOptions().timeZone || 'Unknown TZ';
-  let locationLabel = tz, ipLabel = '';
-  try {
-    const r = await fetch('https://ipapi.co/json/', { signal: AbortSignal.timeout(3500) });
-    if (r.ok) { const geo = await r.json(); const parts = [geo.city, geo.region, geo.country_code].filter(Boolean); if (parts.length) locationLabel = parts.join(', '); if (geo.ip) ipLabel = geo.ip; }
-  } catch (e) {}
-  const list = getSavedLoginLocations(uid).filter(item => item.deviceId !== deviceId);
-  list.unshift({ deviceId, device: getBrowserDeviceLabel(), location: locationLabel, ip: ipLabel, timezone: tz, lastActive: new Date().toISOString() });
-  saveLoginLocations(list, uid);
-}
-
 async function fetchProfileSafe(userId) {
-  let res = await supabaseClient.from("profiles").select("username, email, role, suspended_until").eq("id", userId).single();
+  let res = await dbWithAuthRetry(() => supabaseClient.from("profiles").select("username, email, role, suspended_until").eq("id", userId).single());
   if (res.error && String(res.error.message || '').includes('suspended_until')) {
-    res = await supabaseClient.from("profiles").select("username, email, role").eq("id", userId).single();
+    res = await dbWithAuthRetry(() => supabaseClient.from("profiles").select("username, email, role").eq("id", userId).single());
     if (res.data) res.data.suspended_until = null;
   }
   return res;
 }
 
 function updateUserAvatars() {
-  const name = signedInProfile?.username || 'Project AI', initials = getUserInitials(name), pfp = getSavedPfp(currentUserId);
+  const name = signedInProfile?.username || 'Project AI', initials = getUserInitials(name), pfp = getSavedPfp();
   const sbName = document.getElementById('sbUserName'); if (sbName) sbName.textContent = name;
   ['sbUserAvatar', 'topUserAvatar'].forEach(id => {
     const el = document.getElementById(id); if (!el) return;
@@ -1087,7 +1358,7 @@ function updateUserAvatars() {
   });
 }
 
-async function loadSignedInProfile(recordLoc = false) {
+async function loadSignedInProfile(isFreshLogin = false) {
   let { data: { user } } = await supabaseClient.auth.getUser();
   if (!user) {
     // getUser() clears the session when the token has expired, so restore the saved one and refresh it
@@ -1097,16 +1368,35 @@ async function loadSignedInProfile(recordLoc = false) {
       if (await refreshAuthSession()) ({ data: { user } } = await supabaseClient.auth.getUser());
     }
   }
-  if (!user) { signedInProfile = null; currentUserId = null; chats = []; activeChatId = null; currentView = 'chat'; selectedChatIds.clear(); renderSidebar(); renderChat(); document.getElementById("authGate").style.display = "flex"; return false; }
+  if (!user) { resetClientAccountState(); return false; }
   currentUserId = user.id;
+
+  // On restored session, verify this device wasn't remotely revoked
+  if (!isFreshLogin) {
+    const ok = await verifyCurrentSessionActive(user.id);
+    if (!ok) return false;
+  }
+
   const { data, error } = await fetchProfileSafe(user.id);
-  if (error || !data) { await supabaseClient.auth.signOut(); saveRememberedSession(null, false); document.getElementById("authGate").style.display = "flex"; authMessage("Your profile could not be loaded.", true); return false; }
+  if (error || !data) {
+    await supabaseClient.auth.signOut('local');
+    saveRememberedSession(null, false);
+    resetClientAccountState();
+    authMessage("Your profile could not be loaded.", true);
+    return false;
+  }
+
   signedInProfile = data;
-  const adminNav = document.getElementById('adminNavItem'); if (adminNav) adminNav.style.display = data.role === 'admin' ? 'block' : 'none';
+  const adminNav = document.getElementById('adminNavItem');
+  if (adminNav) adminNav.style.display = data.role === 'admin' ? 'block' : 'none';
   document.getElementById("authGate").style.display = "none";
+
+  await registerOrUpdateLoginSession(user.id, isFreshLogin);
+  await loadCloudUserData(user.id, false);
   updateUserAvatars();
-  if (recordLoc) recordLoginLocation(user.id);
-  loadChats(); renderSidebar(); renderChat(); updateConnectionUIState();
+  renderSidebar();
+  renderChat();
+  updateConnectionUIState();
   return true;
 }
 
@@ -1151,50 +1441,26 @@ async function submitAuth() {
   await loadSignedInProfile(true);
 }
 
-async function handleSignOut() {
+async function handleSignOut(allSessions = false) {
   stopGeneration();
-  saveRememberedSession(null, false); await supabaseClient.auth.signOut();
-  signedInProfile = null; currentUserId = null; chats = []; activeChatId = null; pendingAttachments = []; editingMsgIdx = null;
-  currentView = 'chat'; pendingChatMode = 'normal'; selectedChatIds.clear();
-  document.getElementById('main').classList.remove('code-mode');
-  document.getElementById('settingsOverlay').classList.remove('open');
-  document.getElementById('chatList').innerHTML = ''; document.getElementById('chat').innerHTML = ''; document.getElementById('chatTitleDisplay').textContent = '';
-  document.getElementById('authUsername').value = ''; document.getElementById('authEmail').value = '';
-  document.getElementById('authPassword').value = ''; document.getElementById('authInviteCode').value = '';
-  setAuthMode('signin');
-  document.getElementById("authGate").style.display = "flex";
+  if (currentUserId) {
+    if (allSessions) {
+      await dbWithAuthRetry(() => supabaseClient.from('login_sessions').update({ revoked: true }).eq('user_id', currentUserId));
+    } else {
+      await dbWithAuthRetry(() => supabaseClient.from('login_sessions').update({ revoked: true }).eq('session_key', getSessionKey(currentUserId)));
+    }
+  }
+  clearTimeout(cloudSyncTimer);
+  saveRememberedSession(null, false);
+  await supabaseClient.auth.signOut(allSessions ? 'global' : 'local');
+  resetClientAccountState();
 }
-
-function getChatsStorageKey() { return currentUserId ? ('local_ai_chats_v3_' + currentUserId) : 'local_ai_chats_v3_guest'; }
-function loadChats() {
-  try { chats = currentUserId ? JSON.parse(localStorage.getItem(getChatsStorageKey()) || '[]') : []; } catch (e) { chats = []; }
-  activeChatId = null; editingMsgIdx = null; currentView = 'chat'; pendingChatMode = 'normal'; selectedChatIds.clear();
-}
-function saveChats() { if (currentUserId) safeStorageSet(getChatsStorageKey(), JSON.stringify(chats), 'chat history'); }
-function loadMemory() { try { trainerMemory = JSON.parse(localStorage.getItem(MEMORY_KEY) || '[]'); } catch (e) { trainerMemory = []; } }
-function saveMemory() { safeStorageSet(MEMORY_KEY, JSON.stringify(trainerMemory), 'Trainer memories'); }
 
 function paintThinkBtn() {
   const btn = document.getElementById('thinkBtn');
   if (!btn) return;
   btn.classList.toggle('active', !!webSearchSettings.think);
   btn.title = webSearchSettings.think ? 'Thinking: ON (smarter, slower)' : 'Thinking: OFF (faster)';
-}
-
-function loadSearchSettings() {
-  try {
-    const raw = JSON.parse(localStorage.getItem(SEARCH_KEY) || '{}');
-    webSearchSettings = Object.assign(webSearchSettings, raw);
-    if (!raw.tunnelUrl && raw.searxngUrl) webSearchSettings.tunnelUrl = raw.searxngUrl;
-    if (!raw.provider && !raw.tavilyApiKey && !raw.braveApiKey) webSearchSettings.provider = 'searxng';
-  } catch (e) {}
-  webSearchActive = !!webSearchSettings.enabledByDefault;
-  const btn = document.getElementById('webSearchBtn'); if (btn) btn.classList.toggle('active', webSearchActive);
-  paintThinkBtn();
-}
-
-function saveSearchSettings() {
-  safeStorageSet(SEARCH_KEY, JSON.stringify(webSearchSettings), 'search settings');
 }
 
 function createNewChat(mode = 'normal') {
@@ -1421,7 +1687,7 @@ function renderWorkspaceView() {
       <div class="ws-header">
         <div>
           <h1>Workspace</h1>
-          <p>${chats.length} total chat${chats.length === 1 ? '' : 's'} · Select multiple to pin, duplicate, export, or delete.</p>
+          <p>${chats.length} total chat${chats.length === 1 ? '' : 's'} · Synced to your account across devices.</p>
         </div>
         <div class="ws-head-actions">
           <button type="button" class="settings-btn secondary" id="wsNewCodeBtn">&lt;/&gt; New Code</button>
@@ -1845,8 +2111,26 @@ function renderSettingsPanel() {
 function renderHomePanel() {
   const mods = availableModules.length ? availableModules.map(m => `<div class="module-chip"><span>${escapeHtml(m)}</span><span class="mod-tag">${m === connSettings.modelName ? 'Active' : 'Pulled'}</span></div>`).join('') : '<div style="color:var(--muted); font-size:12.5px;">No models detected.</div>';
   const activeModelDisplay = connected ? (escapeHtml(connSettings.modelName || 'N/A')) : 'N/A';
-  settingsContent.innerHTML = `<h2>Home</h2><div class="info-line"><span class="label">Version</span><span>${APP_VERSION}</span></div><div class="info-line"><span class="label">Account</span><span>${escapeHtml(signedInProfile?.username || '')}</span></div><div class="info-line"><span class="label">Active Model</span><span>${activeModelDisplay}</span></div><div class="info-line"><span class="label">Context Window</span><span>${NUM_CTX} tokens</span></div><div class="info-line"><span class="label">Modules</span><button type="button" class="modules-toggle-btn" id="toggleModulesBtn">${availableModules.length} available ▾</button></div><div id="modulesDrawer">${mods}</div><div class="info-line"><span class="label">Saved Chats</span><span>${chats.length}</span></div>`;
+  const syncStamp = lastCloudUpdatedAt ? new Date(lastCloudUpdatedAt).toLocaleTimeString() : 'Not synced yet';
+  settingsContent.innerHTML = `
+    <h2>Home</h2>
+    <div class="info-line"><span class="label">Version</span><span>${APP_VERSION}</span></div>
+    <div class="info-line"><span class="label">Account</span><span>${escapeHtml(signedInProfile?.username || '')}</span></div>
+    <div class="info-line"><span class="label">Account Sync</span><span style="display:flex;align-items:center;gap:8px;"><span>${escapeHtml(syncStamp)}</span><button type="button" class="modules-toggle-btn" id="syncNowBtn">Sync Now</button></span></div>
+    <div class="info-line"><span class="label">Active Model</span><span>${activeModelDisplay}</span></div>
+    <div class="info-line"><span class="label">Context Window</span><span>${NUM_CTX} tokens</span></div>
+    <div class="info-line"><span class="label">Modules</span><button type="button" class="modules-toggle-btn" id="toggleModulesBtn">${availableModules.length} available ▾</button></div>
+    <div id="modulesDrawer">${mods}</div>
+    <div class="info-line"><span class="label">Saved Chats</span><span>${chats.length}</span></div>`;
   document.getElementById('toggleModulesBtn').addEventListener('click', () => document.getElementById('modulesDrawer').classList.toggle('open'));
+  document.getElementById('syncNowBtn').addEventListener('click', async () => {
+    const btn = document.getElementById('syncNowBtn');
+    btn.textContent = 'Syncing...';
+    await loadCloudUserData(currentUserId, true);
+    await flushCloudSync();
+    renderHomePanel();
+    showToast('Account synced');
+  });
 }
 
 function renderChatSettingsPanel() {
@@ -1946,7 +2230,7 @@ function renderChatSettingsPanel() {
 }
 
 function renderAccountPanel() {
-  const hasEmail = !!(signedInProfile && signedInProfile.email), pfp = getSavedPfp(currentUserId);
+  const hasEmail = !!(signedInProfile && signedInProfile.email), pfp = getSavedPfp();
   settingsContent.innerHTML = `
     <h2>Account</h2>
     <div style="display:flex; align-items:center; gap:14px; margin-bottom:18px;">
@@ -1979,7 +2263,11 @@ function renderAccountPanel() {
   document.getElementById('uploadPfpBtn').addEventListener('click', () => document.getElementById('pfpFileInput').click());
   document.getElementById('pfpFileInput').addEventListener('change', async (e) => {
     const file = e.target.files[0]; if (!file) return;
-    savePfp(currentUserId, await readFileAsDataURL(file)); updateUserAvatars(); renderAccountPanel();
+    const rawUrl = await readFileAsDataURL(file);
+    const compressed = await compressImageDataUrl(rawUrl, 200, 0.82);
+    savePfp(currentUserId, compressed);
+    updateUserAvatars();
+    renderAccountPanel();
   });
   const remPfp = document.getElementById('removePfpBtn');
   if (remPfp) remPfp.addEventListener('click', () => { savePfp(currentUserId, null); updateUserAvatars(); renderAccountPanel(); });
@@ -1987,7 +2275,7 @@ function renderAccountPanel() {
     const newName = document.getElementById('accountUsernameInput').value.trim(), st = document.getElementById('usernameStatus');
     if (!validUsername(newName)) { st.textContent = 'Username must be 3–20 characters, and can only contain letters and numbers.'; st.style.color = 'var(--danger)'; return; }
     const { data: { user } } = await supabaseClient.auth.getUser();
-    const { error } = await supabaseClient.from('profiles').update({ username: newName }).eq('id', user.id).select('username');
+    const { error } = await dbWithAuthRetry(() => supabaseClient.from('profiles').update({ username: newName }).eq('id', user.id).select('username'));
     if (error) { st.textContent = error.message; st.style.color = 'var(--danger)'; return; }
     signedInProfile.username = newName; updateUserAvatars(); renderChat(); st.textContent = 'Username updated.'; st.style.color = 'var(--success)';
   });
@@ -1995,14 +2283,14 @@ function renderAccountPanel() {
     const val = document.getElementById('userEmailInput').value.trim(), st = document.getElementById('emailStatus');
     if (!val || !validEmail(val)) { st.textContent = 'Enter a valid email.'; st.style.color = 'var(--danger)'; return; }
     const { data: { user } } = await supabaseClient.auth.getUser();
-    const { error } = await supabaseClient.from('profiles').update({ email: val }).eq('id', user.id).select('email');
+    const { error } = await dbWithAuthRetry(() => supabaseClient.from('profiles').update({ email: val }).eq('id', user.id).select('email'));
     if (error) { st.textContent = error.message; st.style.color = 'var(--danger)'; return; }
     signedInProfile.email = val; renderAccountPanel();
   });
   const delBtn = document.getElementById('deleteEmailBtn');
   if (delBtn) delBtn.addEventListener('click', async () => {
     const { data: { user } } = await supabaseClient.auth.getUser();
-    await supabaseClient.from('profiles').update({ email: null }).eq('id', user.id).select('id');
+    await dbWithAuthRetry(() => supabaseClient.from('profiles').update({ email: null }).eq('id', user.id).select('id'));
     signedInProfile.email = null; renderAccountPanel();
   });
   document.getElementById('updatePasswordBtn').addEventListener('click', async () => {
@@ -2011,19 +2299,65 @@ function renderAccountPanel() {
     const { error } = await supabaseClient.auth.updateUser({ password: pwd });
     st.textContent = error ? error.message : 'Password updated.'; st.style.color = error ? 'var(--danger)' : 'var(--success)';
   });
-  document.getElementById('accountSignOutBtn').addEventListener('click', handleSignOut);
+  document.getElementById('accountSignOutBtn').addEventListener('click', () => handleSignOut(false));
 }
 
-function renderLocationsPanel() {
-  const currentDevId = getDeviceId(), list = getSavedLoginLocations(currentUserId);
+async function renderLocationsPanel() {
+  settingsContent.innerHTML = '<h2>Login Locations</h2><p style="color:var(--muted); font-size:13px;">Loading active devices across your account...</p>';
+  const currentKey = getSessionKey(currentUserId);
+  const { data, error } = await dbWithAuthRetry(() =>
+    supabaseClient.from('login_sessions')
+      .select('session_key, device_id, device, location, ip, timezone, last_active')
+      .eq('user_id', currentUserId)
+      .eq('revoked', 'false')
+      .order('last_active', { ascending: false })
+  );
+
+  if (error) {
+    settingsContent.innerHTML = `<h2>Login Locations</h2><p style="color:var(--danger); font-size:13px;">Could not load login locations: ${escapeHtml(error.message)}</p>`;
+    return;
+  }
+
+  const list = data || [];
   const cards = list.length ? list.map(loc => {
-    const isCurrent = loc.deviceId === currentDevId;
-    return `<div class="location-card ${isCurrent ? 'current' : ''}"><div><div class="loc-title">${escapeHtml(loc.device)} ${isCurrent ? '<span class="loc-badge">This device</span>' : ''}</div><div class="loc-meta">${escapeHtml(loc.location)}${loc.ip ? ' · ' + escapeHtml(loc.ip) : ''} · Last active ${new Date(loc.lastActive).toLocaleString()}</div></div>${!isCurrent ? `<button class="settings-btn secondary" style="padding:5px 10px; font-size:12px;" data-remove-loc="${escapeHtml(loc.deviceId)}">Remove</button>` : ''}</div>`;
-  }).join('') : '<div style="color:var(--muted); font-size:13px;">No login locations recorded yet on this browser.</div>';
-  settingsContent.innerHTML = `<h2>Login Locations</h2><p style="color:var(--muted); font-size:13px; margin-bottom:16px;">Devices and approximate locations signed into <strong>${escapeHtml(signedInProfile?.username || 'your account')}</strong>.</p>${cards}<div style="margin-top:16px; display:flex; gap:8px;"><button class="settings-btn secondary" id="refreshLocBtn">Refresh Current Location</button><button class="settings-btn danger" id="clearOtherLocBtn">Sign Out All Sessions</button></div>`;
-  settingsContent.querySelectorAll('[data-remove-loc]').forEach(btn => btn.addEventListener('click', () => { saveLoginLocations(getSavedLoginLocations(currentUserId).filter(x => x.deviceId !== btn.dataset.removeLoc), currentUserId); renderLocationsPanel(); }));
-  document.getElementById('refreshLocBtn').addEventListener('click', async () => { await recordLoginLocation(currentUserId); renderLocationsPanel(); });
-  document.getElementById('clearOtherLocBtn').addEventListener('click', () => { if (confirm('Sign out of your current session and clear remembered login?')) handleSignOut(); });
+    const isCurrent = loc.session_key === currentKey;
+    return `
+      <div class="location-card ${isCurrent ? 'current' : ''}">
+        <div>
+          <div class="loc-title">${escapeHtml(loc.device || 'Unknown device')} ${isCurrent ? '<span class="loc-badge">This device</span>' : ''}</div>
+          <div class="loc-meta">${escapeHtml(loc.location || loc.timezone || 'Unknown location')}${loc.ip ? ' · ' + escapeHtml(loc.ip) : ''} · Last active ${new Date(loc.last_active).toLocaleString()}</div>
+        </div>
+        ${!isCurrent ? `<button class="settings-btn secondary" style="padding:5px 10px; font-size:12px; color:var(--danger); border-color:rgba(239,68,68,0.35);" data-revoke-session="${escapeHtml(loc.session_key)}">Sign Out</button>` : ''}
+      </div>`;
+  }).join('') : '<div style="color:var(--muted); font-size:13px;">No active login sessions found.</div>';
+
+  settingsContent.innerHTML = `
+    <h2>Login Locations</h2>
+    <p style="color:var(--muted); font-size:13px; margin-bottom:16px;">All active devices signed into <strong>${escapeHtml(signedInProfile?.username || 'your account')}</strong> (${list.length} active).</p>
+    ${cards}
+    <div style="margin-top:16px; display:flex; gap:8px; flex-wrap:wrap;">
+      <button class="settings-btn secondary" id="refreshLocBtn">Refresh List</button>
+      <button class="settings-btn danger" id="clearOtherLocBtn">Sign Out All Sessions</button>
+    </div>`;
+
+  settingsContent.querySelectorAll('[data-revoke-session]').forEach(btn => btn.addEventListener('click', async () => {
+    const key = btn.dataset.revokeSession;
+    const { error: revErr } = await dbWithAuthRetry(() =>
+      supabaseClient.from('login_sessions').update({ revoked: true }).eq('session_key', key)
+    );
+    if (revErr) { showToast('Failed to sign out device: ' + revErr.message, 'error'); return; }
+    showToast('Device signed out');
+    renderLocationsPanel();
+  }));
+
+  document.getElementById('refreshLocBtn').addEventListener('click', async () => {
+    await registerOrUpdateLoginSession(currentUserId, false);
+    renderLocationsPanel();
+  });
+
+  document.getElementById('clearOtherLocBtn').addEventListener('click', () => {
+    if (confirm('Sign out ALL devices on this account?')) handleSignOut(true);
+  });
 }
 
 function renderTrainerPanel() {
@@ -2059,7 +2393,7 @@ function renderConnectionPanel() {
   });
   document.getElementById('connSaveBtn').addEventListener('click', () => {
     syncFromInputs(); saveConnSettings(); updateConnectionUIState();
-    st.textContent = 'Connection settings saved.'; st.style.color = 'var(--success)';
+    st.textContent = 'Connection settings saved & synced to account.'; st.style.color = 'var(--success)';
   });
   document.getElementById('connConnectBtn').addEventListener('click', async () => {
     syncFromInputs();
@@ -2143,7 +2477,7 @@ function renderSearchPanel() {
     webSearchSettings.braveApiKey = document.getElementById('spBrave').value.trim();
     saveSearchSettings();
   };
-  document.getElementById('spSave').addEventListener('click', () => { save(); st.style.color = 'var(--success)'; st.textContent = 'Saved.'; });
+  document.getElementById('spSave').addEventListener('click', () => { save(); st.style.color = 'var(--success)'; st.textContent = 'Saved & synced to account.'; });
   document.getElementById('spTest').addEventListener('click', async () => {
     save(); st.style.color = 'var(--muted)'; st.textContent = 'Testing...';
     try {
@@ -2156,11 +2490,11 @@ function renderSearchPanel() {
 async function renderAdminPanel() {
   if (!signedInProfile || signedInProfile.role !== 'admin') return;
   settingsContent.innerHTML = '<h2>Admin Console</h2><p style="color:var(--muted);">Loading accounts & invite codes...</p>';
-  let res = await supabaseClient.from('profiles').select('id, username, email, role, suspended_until, created_at').order('created_at', { ascending: true });
-  if (res.error) res = await supabaseClient.from('profiles').select('id, username, email, role, created_at').order('created_at', { ascending: true });
+  let res = await dbWithAuthRetry(() => supabaseClient.from('profiles').select('id, username, email, role, suspended_until, created_at').order('created_at', { ascending: true }));
+  if (res.error) res = await dbWithAuthRetry(() => supabaseClient.from('profiles').select('id, username, email, role, created_at').order('created_at', { ascending: true }));
   const data = res.data || [], adminCount = data.filter(u => u.role === 'admin').length, suspendedCount = data.filter(u => u.suspended_until && new Date(u.suspended_until) > new Date()).length;
 
-  const invRes = await supabaseClient.from('invite_codes').select('code, used_by, used_at, created_at').order('created_at', { ascending: false });
+  const invRes = await dbWithAuthRetry(() => supabaseClient.from('invite_codes').select('code, used_by, used_at, created_at').order('created_at', { ascending: false }));
   const inviteCodes = invRes.data || [];
   const invHtml = invRes.error
     ? `<div style="font-size:12px; color:var(--danger);">${escapeHtml(invRes.error.message)}</div>`
@@ -2208,18 +2542,18 @@ async function renderAdminPanel() {
 
   document.getElementById('genInviteCodeBtn').addEventListener('click', async () => {
     const code = 'PA-' + Math.random().toString(36).substring(2, 8).toUpperCase();
-    const { error } = await supabaseClient.from('invite_codes').insert({ code });
+    const { error } = await dbWithAuthRetry(() => supabaseClient.from('invite_codes').insert({ code }));
     if (error) { document.getElementById('inviteAdminStatus').textContent = error.message; document.getElementById('inviteAdminStatus').style.color = 'var(--danger)'; return; }
     renderAdminPanel();
   });
   settingsContent.querySelectorAll('[data-del-invite]').forEach(btn => btn.addEventListener('click', async () => {
-    const { error } = await supabaseClient.from('invite_codes').delete().eq('code', btn.dataset.delInvite);
+    const { error } = await dbWithAuthRetry(() => supabaseClient.from('invite_codes').delete().eq('code', btn.dataset.delInvite));
     if (error) { document.getElementById('inviteAdminStatus').textContent = error.message; document.getElementById('inviteAdminStatus').style.color = 'var(--danger)'; return; }
     renderAdminPanel();
   }));
   settingsContent.querySelectorAll('[data-role-user]').forEach(btn => btn.addEventListener('click', async () => {
     const st = document.getElementById('adminUserStatus');
-    const { error } = await supabaseClient.rpc('admin_set_user_role', { target_user_id: btn.dataset.roleUser, new_role: btn.dataset.nextRole });
+    const { error } = await dbWithAuthRetry(() => supabaseClient.rpc('admin_set_user_role', { target_user_id: btn.dataset.roleUser, new_role: btn.dataset.nextRole }));
     if (error) { st.style.color = 'var(--danger)'; st.textContent = error.message; return; }
     renderAdminPanel();
   }));
@@ -2229,7 +2563,7 @@ async function renderAdminPanel() {
     const st = document.getElementById('adminUserStatus');
     st.style.color = 'var(--muted)';
     st.textContent = `Deleting ${uname}...`;
-    const { error } = await supabaseClient.rpc('admin_delete_user', { target_user_id: btn.dataset.delUser });
+    const { error } = await dbWithAuthRetry(() => supabaseClient.rpc('admin_delete_user', { target_user_id: btn.dataset.delUser }));
     if (error) { st.style.color = 'var(--danger)'; st.textContent = error.message; return; }
     showToast(`Deleted user "${uname}"`);
     renderAdminPanel();
@@ -2343,6 +2677,7 @@ async function streamOllamaChat(base, body, signal, onChunk) {
 
 async function handleSend() {
   if (isGenerating) { stopGeneration(); return; }
+  if (!(await verifyCurrentSessionActive())) return;
   const input = document.getElementById('userInput'), promptText = input.value.trim();
   if (!promptText && pendingAttachments.length === 0) return;
   if (!activeChatId) createNewChat(pendingChatMode);
@@ -2611,7 +2946,7 @@ function initApp() {
       if (code) navigator.clipboard.writeText(code.innerText).then(() => { e.target.textContent = 'Copied!'; setTimeout(() => e.target.textContent = 'Copy', 1800); });
     }
     if (e.target && e.target.id === 'exportChatsBtn') {
-      const blob = new Blob([localStorage.getItem(getChatsStorageKey()) || '[]'], { type: 'application/json' });
+      const blob = new Blob([JSON.stringify(chats, null, 2)], { type: 'application/json' });
       const url = URL.createObjectURL(blob); const a = document.createElement('a'); a.href = url; a.download = 'project_ai_chats.json'; a.click(); URL.revokeObjectURL(url);
     }
     if (e.target && e.target.id === 'importChatsBtn') document.getElementById('importFileInput').click();
@@ -2620,15 +2955,26 @@ function initApp() {
   document.getElementById('importFileInput').addEventListener('change', (e) => {
     const file = e.target.files[0]; if (!file) return;
     const r = new FileReader();
-    r.onload = (ev) => { try { const imported = JSON.parse(ev.target.result); if (Array.isArray(imported)) { chats = imported; saveChats(); renderSidebar(); renderChat(); } } catch { showToast('Invalid JSON file.', 'error'); } e.target.value = ''; };
+    r.onload = (ev) => {
+      try {
+        const imported = JSON.parse(ev.target.result);
+        if (Array.isArray(imported)) { chats = imported; saveChats(); flushCloudSync(); renderSidebar(); renderChat(); showToast('Chats imported & synced'); }
+      } catch { showToast('Invalid JSON file.', 'error'); }
+      e.target.value = '';
+    };
     r.readAsText(file);
   });
 
+  // Auto-sync across devices & check for remote sign-out on focus and every 60s
+  const syncAndVerify = async () => {
+    if (!signedInProfile || !currentUserId || isGenerating) return;
+    if (!(await verifyCurrentSessionActive(currentUserId))) return;
+    await loadCloudUserData(currentUserId, true);
+  };
+  window.addEventListener('focus', syncAndVerify);
+  setInterval(syncAndVerify, 60 * 1000);
   setInterval(() => { if (signedInProfile) refreshAuthSession(); }, 45 * 60 * 1000);
 
-  loadConnSettings();
-  loadMemory();
-  loadSearchSettings();
   updateConnectionUIState();
 
   const savedSess = loadRememberedSession();
