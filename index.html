@@ -11,62 +11,41 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.11.1/highlight.min.js"></script>
 <style>
   :root {
-    --bg: #141416;
-    --sidebar: #0a0a0c;
-    --surface: #1c1c20;
-    --surface-hover: #25252b;
-    --surface-border: rgba(255,255,255,0.07);
-    --surface-border-strong: rgba(255,255,255,0.14);
-    --text: #f4f4f5;
-    --muted: #8e8e98;
-    --muted-dim: #5c5c66;
-    --accent: #ffffff;
-    --accent-inv: #09090b;
-    --avatar-bg: #f59e0b;
-    --danger: #ef4444;
-    --warning: #f59e0b;
-    --success: #22c55e;
+    --bg: #141416; --sidebar: #09090b; --surface: #1c1c20; --surface-hover: #25252b;
+    --surface-border: rgba(255,255,255,0.07); --surface-border-strong: rgba(255,255,255,0.14);
+    --text: #f4f4f5; --muted: #8e8e98; --muted-dim: #5c5c66; --accent: #ffffff;
+    --accent-inv: #09090b; --avatar-bg: #f59e0b; --danger: #ef4444; --warning: #f59e0b; --success: #22c55e;
   }
   * { box-sizing: border-box; }
   html, body {
     margin: 0; padding: 0; height: 100vh; height: 100dvh;
     font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif;
-    background: var(--bg); color: var(--text); overflow: hidden;
-    -webkit-font-smoothing: antialiased;
+    background: var(--bg); color: var(--text); overflow: hidden; -webkit-font-smoothing: antialiased;
   }
   body { display: flex; }
 
-  /* TOAST */
   #toastPopup {
     position: fixed; top: 24px; left: 50%; transform: translateX(-50%) translateY(-16px);
     background: #14261c; color: #4ade80; border: 1px solid rgba(74,222,128,0.35);
     padding: 11px 20px; border-radius: 12px; font-size: 13.5px; font-weight: 600;
     z-index: 30000; opacity: 0; pointer-events: none; max-width: 90vw; text-align: center;
-    box-shadow: 0 12px 32px rgba(0,0,0,0.55);
-    transition: opacity 0.25s ease, transform 0.25s ease;
+    box-shadow: 0 12px 32px rgba(0,0,0,0.55); transition: opacity 0.25s ease, transform 0.25s ease;
   }
   #toastPopup.warn { background: #2b2111; color: #fbbf24; border-color: rgba(251,191,36,0.4); }
   #toastPopup.error { background: #2b1416; color: #f87171; border-color: rgba(248,113,113,0.4); }
   #toastPopup.show { opacity: 1; transform: translateX(-50%) translateY(0); }
 
-  /* SPLASH */
   #splashScreen {
-    position: fixed; inset: 0; background: #0a0a0c; z-index: 9999;
+    position: fixed; inset: 0; background: #09090b; z-index: 9999;
     display: flex; align-items: center; justify-content: center;
     transition: opacity 0.4s ease, visibility 0.4s ease;
   }
   #splashScreen.fade-out { opacity: 0; visibility: hidden; pointer-events: none; }
   .splash-dots { display: flex; gap: 10px; }
-  .splash-dots span {
-    width: 9px; height: 9px; border-radius: 50%; background: #fff;
-    animation: pulseDot 1.2s infinite ease-in-out;
-  }
+  .splash-dots span { width: 9px; height: 9px; border-radius: 50%; background: #fff; animation: pulseDot 1.2s infinite ease-in-out; }
   .splash-dots span:nth-child(2) { animation-delay: 0.18s; }
   .splash-dots span:nth-child(3) { animation-delay: 0.36s; }
-  @keyframes pulseDot {
-    0%, 80%, 100% { opacity: 0.2; transform: scale(0.75); }
-    40% { opacity: 1; transform: scale(1.15); }
-  }
+  @keyframes pulseDot { 0%, 80%, 100% { opacity: 0.2; transform: scale(0.75); } 40% { opacity: 1; transform: scale(1.15); } }
 
   /* SIDEBAR */
   #sidebar {
@@ -75,33 +54,43 @@
     transition: width 0.22s cubic-bezier(0.16, 1, 0.3, 1), transform 0.22s cubic-bezier(0.16, 1, 0.3, 1);
   }
   #sidebar.collapsed { width: 0; min-width: 0; overflow: hidden; border-right: none; }
-  #sidebar-header { padding: 14px 12px 10px; display: flex; flex-direction: column; gap: 6px; }
-  .sb-top-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 6px; }
-  .sb-brand-btn {
-    display: flex; align-items: center; gap: 10px; flex: 1;
-    background: linear-gradient(180deg, rgba(255,255,255,0.06) 0%, rgba(255,255,255,0.025) 100%);
-    border: 1px solid rgba(255,255,255,0.09); color: #fff;
-    padding: 7px 10px; border-radius: 12px; cursor: pointer;
-    font-size: 13.5px; font-weight: 600; letter-spacing: -0.1px; text-align: left;
-    transition: background 0.15s, border-color 0.15s;
+  #sidebar-header { padding: 14px 12px 10px; display: flex; flex-direction: column; gap: 8px; }
+  .sb-brand-bar {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 2px 4px 4px;
   }
-  .sb-brand-btn:hover { background: rgba(255,255,255,0.1); border-color: rgba(255,255,255,0.18); }
-  .sb-brand-btn .new-chat-plus { margin-left: auto; color: var(--muted); font-size: 16px; font-weight: 400; line-height: 1; }
+  .sb-brand-id { display: flex; align-items: center; gap: 9px; min-width: 0; }
   .pa-logo-mark {
     width: 26px; height: 26px; border-radius: 8px;
     background: linear-gradient(145deg, #ffffff 0%, #bfc0c8 100%);
     color: #09090b; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0;
-    box-shadow: 0 2px 10px rgba(255,255,255,0.12);
+    box-shadow: 0 2px 10px rgba(255,255,255,0.14);
   }
+  .sb-brand-name { font-size: 14.5px; font-weight: 700; letter-spacing: -0.25px; color: #fff; white-space: nowrap; }
+  .sb-newchat-btn {
+    width: 100%; display: flex; align-items: center; gap: 10px;
+    background: linear-gradient(180deg, #ffffff 0%, #e4e4e8 100%);
+    color: #09090b; border: none; padding: 9px 12px; border-radius: 11px;
+    cursor: pointer; font-size: 13.5px; font-weight: 600; letter-spacing: -0.1px;
+    box-shadow: 0 4px 14px rgba(0,0,0,0.35), inset 0 1px 0 rgba(255,255,255,0.6);
+    transition: transform 0.12s, box-shadow 0.15s, opacity 0.15s;
+  }
+  .sb-newchat-btn:hover { opacity: 0.94; transform: translateY(-1px); box-shadow: 0 6px 18px rgba(0,0,0,0.45); }
+  .sb-newchat-btn:active { transform: translateY(0); }
+  .sb-newchat-btn .nc-icon { display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; }
+  .sb-newchat-btn .nc-badge {
+    margin-left: auto; font-size: 11px; font-weight: 600; color: #52525b;
+    background: rgba(9,9,11,0.08); padding: 2px 6px; border-radius: 6px; line-height: 1.2;
+  }
+  .sb-nav-group { display: flex; flex-direction: column; gap: 3px; }
   .sb-icon-btn {
     background: transparent; border: 1px solid transparent; color: var(--muted);
-    width: 34px; height: 34px; border-radius: 10px; cursor: pointer;
+    width: 32px; height: 32px; border-radius: 9px; cursor: pointer;
     display: inline-flex; align-items: center; justify-content: center;
     transition: background 0.15s, color 0.15s, border-color 0.15s;
   }
   .sb-icon-btn:hover { background: rgba(255,255,255,0.06); border-color: var(--surface-border); color: #fff; }
   .sb-nav-btn {
-    width: 100%; background: transparent; border: 1px solid transparent; color: #d4d4d8;
+    width: 100%; background: transparent; border: 1px solid transparent; color: #c4c4cc;
     padding: 8px 11px; border-radius: 10px; cursor: pointer; font-size: 13.5px;
     font-weight: 500; display: flex; align-items: center; gap: 10px; text-align: left;
     transition: background 0.15s, color 0.15s, border-color 0.15s;
@@ -109,9 +98,9 @@
   .sb-nav-btn svg { color: var(--muted); transition: color 0.15s; flex-shrink: 0; }
   .sb-nav-btn:hover { background: rgba(255,255,255,0.05); color: #fff; }
   .sb-nav-btn:hover svg, .sb-nav-btn.active svg { color: #fff; }
-  .sb-nav-btn.active { background: rgba(255,255,255,0.08); border-color: rgba(255,255,255,0.08); color: #fff; }
+  .sb-nav-btn.active { background: rgba(255,255,255,0.08); border-color: rgba(255,255,255,0.09); color: #fff; }
 
-  #searchWrap { position: relative; margin-top: 2px; }
+  #searchWrap { position: relative; }
   #searchWrap svg { position: absolute; left: 11px; top: 50%; transform: translateY(-50%); color: var(--muted-dim); pointer-events: none; }
   #searchInput {
     width: 100%; background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.07);
@@ -121,7 +110,7 @@
   #searchInput:focus { outline: none; background: rgba(255,255,255,0.06); border-color: rgba(255,255,255,0.22); }
   #searchInput::placeholder { color: var(--muted-dim); }
 
-  .sb-divider { height: 1px; background: var(--surface-border); margin: 4px 12px 0; }
+  .sb-divider { height: 1px; background: var(--surface-border); margin: 2px 12px 0; }
   .sb-section-label {
     padding: 12px 14px 6px; font-size: 10.5px; font-weight: 600; color: var(--muted-dim);
     text-transform: uppercase; letter-spacing: 0.85px; display: flex; align-items: center; justify-content: space-between;
@@ -129,8 +118,7 @@
   .sb-io-btns { display: flex; gap: 5px; }
   .sb-io-btn {
     background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.08); color: var(--muted);
-    font-size: 10.5px; font-weight: 500; padding: 3px 8px; border-radius: 6px; cursor: pointer;
-    transition: all 0.15s;
+    font-size: 10.5px; font-weight: 500; padding: 3px 8px; border-radius: 6px; cursor: pointer; transition: all 0.15s;
   }
   .sb-io-btn:hover { background: rgba(255,255,255,0.09); color: #fff; border-color: rgba(255,255,255,0.18); }
 
@@ -154,23 +142,14 @@
     color: #93c5fd; background: rgba(147,197,253,0.1); border: 1px solid rgba(147,197,253,0.2);
     padding: 1px 5px; border-radius: 5px; flex-shrink: 0;
   }
-  .chat-item input.rename-input {
-    flex: 1; background: #09090b; border: 1px solid rgba(255,255,255,0.3);
-    color: var(--text); border-radius: 6px; padding: 3px 6px; font-size: 13px;
-  }
-  .chat-item .icon-btn {
-    opacity: 0; background: none; border: none; color: var(--muted); cursor: pointer;
-    padding: 3px 5px; border-radius: 5px; font-size: 12px; transition: opacity 0.12s, background 0.12s;
-  }
+  .chat-item input.rename-input { flex: 1; background: #09090b; border: 1px solid rgba(255,255,255,0.3); color: var(--text); border-radius: 6px; padding: 3px 6px; font-size: 13px; }
+  .chat-item .icon-btn { opacity: 0; background: none; border: none; color: var(--muted); cursor: pointer; padding: 3px 5px; border-radius: 5px; font-size: 12px; transition: opacity 0.12s, background 0.12s; }
   .chat-item:hover .icon-btn { opacity: 1; }
   .chat-item .icon-btn:hover { color: #fff; background: rgba(255,255,255,0.1); }
   .chat-item .icon-btn.delete:hover { color: var(--danger); }
   .no-results { padding: 18px 10px; color: var(--muted-dim); font-size: 12.5px; text-align: center; }
 
-  #sidebar-footer {
-    padding: 10px 12px; border-top: 1px solid var(--surface-border);
-    display: flex; align-items: center; justify-content: space-between; gap: 8px;
-  }
+  #sidebar-footer { padding: 10px 12px; border-top: 1px solid var(--surface-border); display: flex; align-items: center; justify-content: space-between; gap: 8px; }
   #sbUserProfileBtn {
     flex: 1; display: flex; align-items: center; gap: 10px; background: transparent;
     border: 1px solid transparent; color: var(--text); padding: 6px 8px; border-radius: 10px;
@@ -184,45 +163,31 @@
   }
   #sbUserName { font-size: 13.5px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
-  /* MAIN & CODE MODE THEME */
-  #main {
-    flex: 1; display: flex; flex-direction: column; min-width: 0; position: relative;
-    background: var(--bg); transition: background 0.25s ease;
-  }
+  /* MAIN & CODE MODE */
+  #main { flex: 1; display: flex; flex-direction: column; min-width: 0; position: relative; background: var(--bg); transition: background 0.25s ease; }
   #main.code-mode { background: #0c0c0f; }
   #main.code-mode #inputBox { background: #131318; border-color: rgba(255,255,255,0.09); }
   #main.code-mode #inputBox:focus-within { border-color: rgba(147,197,253,0.35); }
   #main.code-mode .user .msg { background: #1b1b22; border: 1px solid rgba(255,255,255,0.06); }
   #topbar { display: flex; align-items: center; justify-content: space-between; padding: 12px 20px; min-height: 58px; z-index: 5; gap: 12px; }
   #topbarLeft { display: flex; align-items: center; gap: 10px; min-width: 0; }
-  #toggleSidebarBtn {
+  #toggleSidebarBtn, .top-icon-btn {
     background: transparent; border: 1px solid transparent; color: var(--muted); width: 34px; height: 34px;
     border-radius: 9px; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; font-size: 16px;
   }
-  #toggleSidebarBtn:hover { background: var(--surface); border-color: var(--surface-border); color: #fff; }
+  #toggleSidebarBtn:hover, .top-icon-btn:hover { background: var(--surface); border-color: var(--surface-border); color: #fff; }
   #modelPickerWrap { display: flex; flex-direction: column; }
-  #modelPickerBtn {
-    background: transparent; border: none; color: #fff; font-size: 14.5px; font-weight: 600;
-    cursor: pointer; display: inline-flex; align-items: center; gap: 6px; padding: 4px 8px; border-radius: 8px;
-  }
+  #modelPickerBtn { background: transparent; border: none; color: #fff; font-size: 14.5px; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; padding: 4px 8px; border-radius: 8px; }
   #modelPickerBtn:hover { background: var(--surface); }
   #modelPickerSub { font-size: 11px; color: var(--muted-dim); padding-left: 8px; }
   #chatTitleDisplay { font-size: 13px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 240px; }
   #topbarRight { display: flex; align-items: center; gap: 8px; }
-  .top-icon-btn {
-    background: transparent; border: 1px solid transparent; color: var(--muted); width: 34px; height: 34px;
-    border-radius: 9px; cursor: pointer; display: inline-flex; align-items: center; justify-content: center;
-  }
-  .top-icon-btn:hover { background: var(--surface); border-color: var(--surface-border); color: #fff; }
   #topAvatarBtn { background: none; border: none; padding: 0; cursor: pointer; display: flex; border-radius: 50%; }
 
   #chat { flex: 1; overflow-y: auto; padding: 16px 24px 28px; display: flex; flex-direction: column; gap: 18px; }
   #chat.is-home { justify-content: center; align-items: center; padding-bottom: 12px; }
 
-  #heroState {
-    width: 100%; max-width: 820px; display: flex; flex-direction: column; align-items: flex-start;
-    padding: 0 8px; animation: fadeInUp 0.4s cubic-bezier(0.16, 1, 0.3, 1);
-  }
+  #heroState { width: 100%; max-width: 820px; display: flex; flex-direction: column; align-items: flex-start; padding: 0 8px; animation: fadeInUp 0.4s cubic-bezier(0.16, 1, 0.3, 1); }
   @keyframes fadeInUp { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
   .hero-logo-box {
     width: 54px; height: 54px; border-radius: 16px;
@@ -232,13 +197,12 @@
   }
   .hero-logo-box.code-hero {
     background: linear-gradient(145deg, #1e1e26 0%, #101015 100%);
-    color: #f4f4f5; border: 1px solid rgba(255,255,255,0.14);
-    box-shadow: 0 12px 32px rgba(0,0,0,0.65);
+    color: #f4f4f5; border: 1px solid rgba(255,255,255,0.14); box-shadow: 0 12px 32px rgba(0,0,0,0.65);
   }
   #heroState h1 { margin: 0 0 4px; font-size: 32px; font-weight: 700; letter-spacing: -0.6px; color: #ffffff; }
   .hero-subtitle { margin: 0 0 28px; font-size: 27px; font-weight: 400; color: var(--muted); letter-spacing: -0.3px; }
   .hero-subtitle.code-sub { margin-bottom: 0; font-size: 25px; color: #9a9aa6; }
-  .suggested-header { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--muted); margin-bottom: 12px; font-weight: 500; letter-spacing: 0.2px; }
+  .suggested-header { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--muted); margin-bottom: 12px; font-weight: 500; }
   .suggested-grid { width: 100%; display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
   .suggested-card {
     background: var(--surface); border: 1px solid var(--surface-border); border-radius: 16px;
@@ -250,11 +214,8 @@
   .suggested-card span { display: block; font-size: 12.5px; color: var(--muted); line-height: 1.38; }
   .suggested-card .card-foot { margin-top: 12px; display: flex; justify-content: space-between; align-items: center; font-size: 11px; color: var(--muted-dim); }
 
-  /* WORKSPACE MANAGER VIEW */
-  #workspaceView {
-    width: 100%; max-width: 860px; margin: 4px auto 24px; display: flex; flex-direction: column; gap: 14px;
-    animation: fadeInUp 0.28s cubic-bezier(0.16, 1, 0.3, 1);
-  }
+  /* WORKSPACE */
+  #workspaceView { width: 100%; max-width: 860px; margin: 4px auto 24px; display: flex; flex-direction: column; gap: 14px; animation: fadeInUp 0.28s cubic-bezier(0.16, 1, 0.3, 1); }
   .ws-header { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
   .ws-header h1 { margin: 0 0 4px; font-size: 24px; font-weight: 700; color: #fff; letter-spacing: -0.4px; }
   .ws-header p { margin: 0; font-size: 13px; color: var(--muted); }
@@ -264,35 +225,19 @@
     background: var(--surface); border: 1px solid var(--surface-border-strong); border-radius: 14px; padding: 10px 14px;
   }
   .ws-select-all { display: flex; align-items: center; gap: 10px; font-size: 13px; color: var(--text); cursor: pointer; user-select: none; }
-  .ws-select-all input[type="checkbox"], .ws-row input[type="checkbox"] {
-    width: 16px; height: 16px; accent-color: #ffffff; cursor: pointer; margin: 0; flex-shrink: 0;
-  }
-  .ws-sel-count {
-    font-size: 11.5px; color: var(--muted); background: #0a0a0c; border: 1px solid var(--surface-border);
-    padding: 2px 8px; border-radius: 999px;
-  }
+  .ws-select-all input[type="checkbox"], .ws-row input[type="checkbox"] { width: 16px; height: 16px; accent-color: #ffffff; cursor: pointer; margin: 0; flex-shrink: 0; }
+  .ws-sel-count { font-size: 11.5px; color: var(--muted); background: #09090b; border: 1px solid var(--surface-border); padding: 2px 8px; border-radius: 999px; }
   .ws-bulk-btns { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
-  .ws-btn {
-    background: #141416; border: 1px solid var(--surface-border-strong); color: var(--text);
-    padding: 6px 11px; border-radius: 8px; font-size: 12px; font-weight: 500; cursor: pointer;
-    transition: background 0.14s, border-color 0.14s;
-  }
+  .ws-btn { background: #141416; border: 1px solid var(--surface-border-strong); color: var(--text); padding: 6px 11px; border-radius: 8px; font-size: 12px; font-weight: 500; cursor: pointer; transition: background 0.14s, border-color 0.14s; }
   .ws-btn:hover:not(:disabled) { background: var(--surface-hover); border-color: rgba(255,255,255,0.24); }
   .ws-btn.danger { color: #f87171; border-color: rgba(239,68,68,0.35); }
   .ws-btn.danger:hover:not(:disabled) { background: rgba(239,68,68,0.14); }
   .ws-btn:disabled { opacity: 0.35; cursor: not-allowed; }
   .ws-filters { display: flex; gap: 6px; align-items: center; }
-  .ws-filter-pill {
-    background: transparent; border: 1px solid var(--surface-border); color: var(--muted);
-    padding: 5px 12px; border-radius: 999px; font-size: 12px; font-weight: 500; cursor: pointer;
-  }
+  .ws-filter-pill { background: transparent; border: 1px solid var(--surface-border); color: var(--muted); padding: 5px 12px; border-radius: 999px; font-size: 12px; font-weight: 500; cursor: pointer; }
   .ws-filter-pill.active { background: var(--surface); border-color: var(--surface-border-strong); color: #fff; }
   .ws-list { display: flex; flex-direction: column; gap: 8px; }
-  .ws-row {
-    display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 13px;
-    background: var(--surface); border: 1px solid var(--surface-border);
-    transition: background 0.14s, border-color 0.14s;
-  }
+  .ws-row { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 13px; background: var(--surface); border: 1px solid var(--surface-border); transition: background 0.14s, border-color 0.14s; }
   .ws-row:hover { background: var(--surface-hover); border-color: var(--surface-border-strong); }
   .ws-row.selected { border-color: rgba(255,255,255,0.32); background: #23232a; }
   .ws-row-main { flex: 1; min-width: 0; cursor: pointer; }
@@ -300,12 +245,9 @@
   .ws-row-title { font-size: 14px; font-weight: 600; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .ws-row-meta { font-size: 12px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .ws-row-actions { display: flex; align-items: center; gap: 4px; flex-shrink: 0; }
-  .ws-empty {
-    text-align: center; padding: 48px 20px; border-radius: 14px;
-    background: var(--surface); border: 1px dashed var(--surface-border-strong); color: var(--muted); font-size: 13.5px;
-  }
+  .ws-empty { text-align: center; padding: 48px 20px; border-radius: 14px; background: var(--surface); border: 1px dashed var(--surface-border-strong); color: var(--muted); font-size: 13.5px; }
 
-  /* MESSAGES & MARKDOWN */
+  /* MESSAGES */
   .msg-row { display: flex; flex-direction: column; max-width: 780px; width: 100%; margin: 0 auto; }
   .msg-row.user { align-items: flex-end; }
   .msg-row.ai { align-items: flex-start; }
@@ -317,15 +259,10 @@
   .ai .msg > *:last-child { margin-bottom: 0; }
   .ai .msg p { margin: 8px 0; }
   .ai .msg h1, .ai .msg h2, .ai .msg h3, .ai .msg h4 { margin: 16px 0 8px; font-weight: 600; color: #ffffff; line-height: 1.3; }
-  .ai .msg h1 { font-size: 20px; }
-  .ai .msg h2 { font-size: 17px; }
-  .ai .msg h3 { font-size: 15.5px; }
+  .ai .msg h1 { font-size: 20px; } .ai .msg h2 { font-size: 17px; } .ai .msg h3 { font-size: 15.5px; }
   .ai .msg ul, .ai .msg ol { margin: 8px 0; padding-left: 24px; }
   .ai .msg li { margin: 4px 0; }
-  .ai .msg blockquote {
-    margin: 10px 0; padding: 8px 14px; border-left: 3px solid rgba(255,255,255,0.28);
-    background: rgba(255,255,255,0.03); color: #d4d4d8; border-radius: 0 8px 8px 0;
-  }
+  .ai .msg blockquote { margin: 10px 0; padding: 8px 14px; border-left: 3px solid rgba(255,255,255,0.28); background: rgba(255,255,255,0.03); color: #d4d4d8; border-radius: 0 8px 8px 0; }
   .ai .msg hr { border: none; border-top: 1px solid var(--surface-border-strong); margin: 14px 0; }
   .ai .msg a { color: #93c5fd; text-decoration: underline; text-underline-offset: 2px; }
   .ai .msg a:hover { color: #bfdbfe; }
@@ -336,11 +273,7 @@
   .msg pre { background: #0d1117; border: 1px solid var(--surface-border-strong); padding: 14px; border-radius: 12px; overflow-x: auto; font-size: 13px; margin: 10px 0; }
   .msg pre code { background: none; padding: 0; font-size: 13px; }
   .code-block-wrapper { position: relative; margin: 10px 0; }
-  .code-copy-btn {
-    position: absolute; top: 8px; right: 8px; background: #1f242d;
-    border: 1px solid var(--surface-border-strong); color: var(--muted);
-    font-size: 11px; padding: 3px 8px; border-radius: 6px; cursor: pointer; z-index: 2;
-  }
+  .code-copy-btn { position: absolute; top: 8px; right: 8px; background: #1f242d; border: 1px solid var(--surface-border-strong); color: var(--muted); font-size: 11px; padding: 3px 8px; border-radius: 6px; cursor: pointer; z-index: 2; }
   .code-copy-btn:hover { color: #fff; background: #2d333f; }
   .attachments { display: flex; gap: 8px; margin-bottom: 6px; flex-wrap: wrap; }
   .attachment-thumb { width: 88px; height: 88px; border-radius: 10px; object-fit: cover; border: 1px solid var(--surface-border); }
@@ -349,17 +282,9 @@
   .search-sources a { font-size: 11.5px; color: #93c5fd; text-decoration: none; background: var(--surface); padding: 4px 9px; border-radius: 7px; border: 1px solid var(--surface-border); }
   .search-sources a:hover { text-decoration: underline; border-color: var(--surface-border-strong); }
 
-  /* MESSAGE ACTIONS & INLINE EDIT */
-  .msg-actions {
-    display: flex; align-items: center; gap: 4px; margin-top: 6px;
-    opacity: 0.55; transition: opacity 0.15s;
-  }
+  .msg-actions { display: flex; align-items: center; gap: 4px; margin-top: 6px; opacity: 0.55; transition: opacity 0.15s; }
   .msg-row:hover .msg-actions, .msg-actions:focus-within { opacity: 1; }
-  .msg-act-btn {
-    background: transparent; border: 1px solid transparent; color: var(--muted);
-    font-size: 11.5px; padding: 3px 8px; border-radius: 7px; cursor: pointer;
-    display: inline-flex; align-items: center; gap: 4px; transition: all 0.12s;
-  }
+  .msg-act-btn { background: transparent; border: 1px solid transparent; color: var(--muted); font-size: 11.5px; padding: 3px 8px; border-radius: 7px; cursor: pointer; display: inline-flex; align-items: center; gap: 4px; transition: all 0.12s; }
   .msg-act-btn:hover:not(:disabled) { background: var(--surface); border-color: var(--surface-border); color: #fff; }
   .msg-act-btn.del:hover:not(:disabled) { color: var(--danger); border-color: rgba(239,68,68,0.3); }
   .msg-act-btn:disabled { opacity: 0.35; cursor: not-allowed; }
@@ -372,103 +297,50 @@
   #inputBar { width: 100%; max-width: 820px; margin: 0 auto; padding: 8px 20px 14px; }
   #inputBar.hidden { display: none; }
   #pendingAttachments { display: flex; gap: 8px; margin-bottom: 8px; flex-wrap: wrap; }
-  .pending-item {
-    display: flex; align-items: center; gap: 8px; background: var(--surface);
-    border: 1px solid var(--surface-border); border-radius: 10px; padding: 5px 10px; font-size: 12px; color: var(--muted);
-  }
+  .pending-item { display: flex; align-items: center; gap: 8px; background: var(--surface); border: 1px solid var(--surface-border); border-radius: 10px; padding: 5px 10px; font-size: 12px; color: var(--muted); }
   .pending-item.truncated { border-color: rgba(245,158,11,0.45); color: #fbbf24; }
   .pending-item img { width: 28px; height: 28px; border-radius: 5px; object-fit: cover; }
   .pending-item .remove { cursor: pointer; color: var(--danger); font-weight: 700; }
-  #inputBox {
-    position: relative; background: var(--surface); border: 1px solid var(--surface-border);
-    border-radius: 999px; padding: 7px 10px; display: flex; align-items: center; gap: 6px;
-    box-shadow: 0 8px 28px rgba(0,0,0,0.28); transition: border-color 0.15s, background 0.25s;
-  }
+  #inputBox { position: relative; background: var(--surface); border: 1px solid var(--surface-border); border-radius: 999px; padding: 7px 10px; display: flex; align-items: center; gap: 6px; box-shadow: 0 8px 28px rgba(0,0,0,0.28); transition: border-color 0.15s, background 0.25s; }
   #inputBox:focus-within { border-color: var(--surface-border-strong); }
-  #inputOverlayPrompt {
-    position: absolute; left: 52px; right: 130px; font-size: 14.5px; color: var(--muted);
-    pointer-events: auto; z-index: 2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
-  }
+  #inputOverlayPrompt { position: absolute; left: 52px; right: 130px; font-size: 14.5px; color: var(--muted); pointer-events: auto; z-index: 2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   #inputOverlayPrompt.hidden { display: none; }
-  #connectLinkBtn {
-    background: none; border: none; padding: 0; color: #fff; font-size: 14.5px;
-    font-weight: 600; text-decoration: underline; text-underline-offset: 3px; cursor: pointer;
-  }
-  #attachBtn, #webSearchBtn, #thinkBtn {
-    background: transparent; border: none; color: var(--muted); width: 34px; height: 34px;
-    border-radius: 50%; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; font-size: 20px;
-  }
+  #connectLinkBtn { background: none; border: none; padding: 0; color: #fff; font-size: 14.5px; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+  #attachBtn, #webSearchBtn, #thinkBtn { background: transparent; border: none; color: var(--muted); width: 34px; height: 34px; border-radius: 50%; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; font-size: 20px; }
   #attachBtn:hover, #webSearchBtn:hover, #thinkBtn:hover { background: rgba(255,255,255,0.08); color: #fff; }
   #webSearchBtn.active, #thinkBtn.active { background: #fff; color: #09090b; }
-  #userInput {
-    flex: 1; resize: none; background: transparent; border: none; color: var(--text);
-    font-size: 14.5px; font-family: inherit; max-height: 140px; min-height: 22px; line-height: 1.45; padding: 6px 4px;
-  }
+  #userInput { flex: 1; resize: none; background: transparent; border: none; color: var(--text); font-size: 14.5px; font-family: inherit; max-height: 140px; min-height: 22px; line-height: 1.45; padding: 6px 4px; }
   #userInput:focus { outline: none; }
   #userInput::placeholder { color: var(--muted); }
-  #sendBtn {
-    background: #ffffff; color: #09090b; border: none; width: 34px; height: 34px;
-    border-radius: 50%; cursor: pointer; font-size: 15px; font-weight: 700;
-    display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0;
-    transition: background 0.15s, transform 0.12s;
-  }
+  #sendBtn { background: #ffffff; color: #09090b; border: none; width: 34px; height: 34px; border-radius: 50%; cursor: pointer; font-size: 15px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; transition: background 0.15s, transform 0.12s; }
   #sendBtn.stopping { background: var(--danger); color: #ffffff; font-size: 12px; }
   #sendBtn:hover:not(:disabled) { transform: scale(1.06); }
   #sendBtn:disabled { opacity: 0.25; cursor: not-allowed; }
   #fileInput { display: none; }
   .input-disclaimer { text-align: center; font-size: 11px; color: var(--muted-dim); margin-top: 8px; }
 
-  /* AUTH GATE */
-  #authGate {
-    position: fixed; inset: 0; z-index: 20000; display: flex; align-items: center; justify-content: center;
-    padding: 20px; background: radial-gradient(circle at 50% 0%, #1c1c22 0%, #0a0a0c 68%);
-  }
-  #authCard {
-    width: min(410px, 100%); background: #141416; border: 1px solid var(--surface-border-strong);
-    border-radius: 22px; padding: 32px 28px; box-shadow: 0 24px 80px rgba(0,0,0,0.75);
-  }
-  .auth-logo {
-    width: 50px; height: 50px; border-radius: 15px;
-    background: linear-gradient(145deg, #ffffff 0%, #c4c4cc 100%);
-    color: #09090b; display: flex; align-items: center; justify-content: center; margin: 0 auto 14px;
-  }
+  /* AUTH */
+  #authGate { position: fixed; inset: 0; z-index: 20000; display: flex; align-items: center; justify-content: center; padding: 20px; background: radial-gradient(circle at 50% 0%, #1c1c22 0%, #09090b 68%); }
+  #authCard { width: min(410px, 100%); background: #141416; border: 1px solid var(--surface-border-strong); border-radius: 22px; padding: 32px 28px; box-shadow: 0 24px 80px rgba(0,0,0,0.75); }
+  .auth-logo { width: 50px; height: 50px; border-radius: 15px; background: linear-gradient(145deg, #ffffff 0%, #c4c4cc 100%); color: #09090b; display: flex; align-items: center; justify-content: center; margin: 0 auto 14px; }
   #authCard h1 { margin: 0 0 6px; font-size: 22px; font-weight: 700; text-align: center; color: #fff; }
   #authCard p { color: var(--muted); font-size: 13px; text-align: center; margin: 0 0 18px; line-height: 1.5; }
-  .auth-tabs {
-    display: grid; grid-template-columns: 1fr 1fr; gap: 6px; background: #0a0a0c;
-    border: 1px solid var(--surface-border); border-radius: 12px; padding: 4px; margin-bottom: 16px;
-  }
-  .auth-tab {
-    background: transparent; color: var(--muted); border: none; border-radius: 8px;
-    padding: 9px 10px; font-size: 13px; font-weight: 600; cursor: pointer; width: 100%;
-  }
+  .auth-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; background: #0a0a0c; border: 1px solid var(--surface-border); border-radius: 12px; padding: 4px; margin-bottom: 16px; }
+  .auth-tab { background: transparent; color: var(--muted); border: none; border-radius: 8px; padding: 9px 10px; font-size: 13px; font-weight: 600; cursor: pointer; width: 100%; }
   .auth-tab.active { background: var(--surface); color: #fff; }
-  #authCard input:not([type="checkbox"]) {
-    width: 100%; margin: 6px 0; padding: 11px 14px; border-radius: 12px;
-    border: 1px solid var(--surface-border-strong); background: #0a0a0c; color: var(--text); font-size: 14px;
-  }
+  #authCard input:not([type="checkbox"]) { width: 100%; margin: 6px 0; padding: 11px 14px; border-radius: 12px; border: 1px solid var(--surface-border-strong); background: #0a0a0c; color: var(--text); font-size: 14px; }
   #authCard input:focus { outline: none; border-color: rgba(255,255,255,0.45); }
   .remember-row { display: flex; align-items: center; gap: 9px; margin: 12px 0 4px; font-size: 13px; color: var(--muted); cursor: pointer; user-select: none; }
   .remember-row input[type="checkbox"] { width: 16px; height: 16px; accent-color: #ffffff; cursor: pointer; margin: 0; }
-  #authSubmitBtn {
-    width: 100%; margin-top: 14px; padding: 12px 16px; border: 0; border-radius: 12px; cursor: pointer;
-    background: #ffffff; color: #09090b; font-weight: 600; font-size: 14px;
-  }
+  #authSubmitBtn { width: 100%; margin-top: 14px; padding: 12px 16px; border: 0; border-radius: 12px; cursor: pointer; background: #ffffff; color: #09090b; font-weight: 600; font-size: 14px; }
   #authSubmitBtn:hover { opacity: 0.9; }
   #authMessage { min-height: 18px; margin-top: 12px; color: var(--muted); font-size: 12.5px; text-align: center; }
 
-  /* SETTINGS MODAL */
-  #settingsOverlay {
-    display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.75);
-    z-index: 100; align-items: center; justify-content: center;
-  }
+  /* SETTINGS */
+  #settingsOverlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.75); z-index: 100; align-items: center; justify-content: center; }
   #settingsOverlay.open { display: flex; }
-  #settingsModal {
-    background: #141416; width: 800px; max-width: 94vw; height: 600px; max-height: 90vh;
-    border-radius: 18px; display: flex; overflow: hidden; border: 1px solid var(--surface-border-strong);
-    box-shadow: 0 24px 80px rgba(0,0,0,0.75); position: relative;
-  }
-  #settingsNav { width: 205px; background: #0a0a0c; border-right: 1px solid var(--surface-border); padding: 18px 10px; flex-shrink: 0; }
+  #settingsModal { background: #141416; width: 800px; max-width: 94vw; height: 600px; max-height: 90vh; border-radius: 18px; display: flex; overflow: hidden; border: 1px solid var(--surface-border-strong); box-shadow: 0 24px 80px rgba(0,0,0,0.75); position: relative; }
+  #settingsNav { width: 205px; background: #09090b; border-right: 1px solid var(--surface-border); padding: 18px 10px; flex-shrink: 0; }
   #settingsNav h3 { font-size: 11px; color: var(--muted-dim); margin: 4px 12px 12px; text-transform: uppercase; letter-spacing: 0.7px; }
   .settings-nav-item { padding: 9px 12px; border-radius: 9px; font-size: 13.5px; color: var(--muted); cursor: pointer; margin-bottom: 3px; }
   .settings-nav-item:hover { background: var(--surface); color: var(--text); }
@@ -477,26 +349,17 @@
   #settingsContent h2 { margin: 0 0 18px; font-size: 18px; font-weight: 600; color: #fff; }
   .settings-row { margin-bottom: 14px; }
   .settings-row label { display: block; font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 6px; }
-  .settings-row input, .settings-row select, .settings-row textarea {
-    width: 100%; background: #0a0a0c; border: 1px solid var(--surface-border-strong);
-    color: var(--text); padding: 9px 12px; border-radius: 9px; font-size: 13.5px; font-family: inherit;
-  }
+  .settings-row input, .settings-row select, .settings-row textarea { width: 100%; background: #0a0a0c; border: 1px solid var(--surface-border-strong); color: var(--text); padding: 9px 12px; border-radius: 9px; font-size: 13.5px; font-family: inherit; }
   .settings-row input:focus, .settings-row select:focus, .settings-row textarea:focus { outline: none; border-color: rgba(255,255,255,0.4); }
   .settings-row textarea { min-height: 80px; resize: vertical; }
   .settings-grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; align-items: end; }
-  .settings-btn {
-    background: #fff; color: #09090b; border: none; padding: 9px 16px;
-    border-radius: 9px; cursor: pointer; font-size: 13px; font-weight: 600;
-  }
+  .settings-btn { background: #fff; color: #09090b; border: none; padding: 9px 16px; border-radius: 9px; cursor: pointer; font-size: 13px; font-weight: 600; }
   .settings-btn:hover { opacity: 0.9; }
   .settings-btn.secondary { background: transparent; border: 1px solid var(--surface-border-strong); color: var(--text); }
   .settings-btn.secondary:hover { background: var(--surface); }
   .settings-btn.danger { background: var(--danger); color: #fff; }
   .settings-btn:disabled { opacity: 0.35; cursor: not-allowed; }
-  #closeSettingsBtn {
-    position: absolute; top: 14px; right: 16px; background: none; border: none;
-    color: var(--muted); font-size: 18px; cursor: pointer; width: 32px; height: 32px; border-radius: 8px;
-  }
+  #closeSettingsBtn { position: absolute; top: 14px; right: 16px; background: none; border: none; color: var(--muted); font-size: 18px; cursor: pointer; width: 32px; height: 32px; border-radius: 8px; }
   #closeSettingsBtn:hover { background: var(--surface); color: #fff; }
   .info-line { display: flex; justify-content: space-between; align-items: center; padding: 10px 0; border-bottom: 1px solid var(--surface-border); font-size: 13.5px; }
   .info-line .label { color: var(--muted); }
@@ -508,7 +371,6 @@
   .memory-item { display: flex; justify-content: space-between; gap: 10px; background: #0a0a0c; border: 1px solid var(--surface-border); border-radius: 9px; padding: 10px 12px; margin-bottom: 8px; font-size: 13px; }
   .remove-mem { background: none; border: none; color: var(--danger); cursor: pointer; }
 
-  /* CHAT SETTINGS CLEAN CARDS */
   .cs-card { background: #0a0a0c; border: 1px solid var(--surface-border); border-radius: 12px; padding: 14px 16px; margin-bottom: 14px; }
   .cs-meta-row { display: flex; justify-content: space-between; align-items: center; gap: 12px; font-size: 13px; }
   .cs-meta-row + .cs-meta-row { border-top: 1px solid var(--surface-border); padding-top: 10px; margin-top: 10px; }
@@ -526,17 +388,11 @@
   .admin-metric-card { background: #0a0a0c; border: 1px solid var(--surface-border); border-radius: 10px; padding: 12px; }
   .admin-metric-card .metric-val { font-size: 20px; font-weight: 700; }
   .admin-metric-card .metric-lbl { font-size: 11px; color: var(--muted); text-transform: uppercase; margin-top: 2px; }
-  .inv-row {
-    display: flex; justify-content: space-between; align-items: center; gap: 10px;
-    padding: 8px 10px; border-radius: 8px; background: #0a0a0c; border: 1px solid var(--surface-border); margin-bottom: 6px; font-size: 13px;
-  }
+  .inv-row { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 8px 10px; border-radius: 8px; background: #0a0a0c; border: 1px solid var(--surface-border); margin-bottom: 6px; font-size: 13px; }
   .inv-badge { padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 600; }
   .inv-unused { background: rgba(34,197,94,0.16); color: #4ade80; }
   .inv-used { background: rgba(239,68,68,0.16); color: #f87171; }
-  .location-card {
-    background: #0a0a0c; border: 1px solid var(--surface-border); border-radius: 12px;
-    padding: 12px 14px; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; gap: 12px;
-  }
+  .location-card { background: #0a0a0c; border: 1px solid var(--surface-border); border-radius: 12px; padding: 12px 14px; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; gap: 12px; }
   .location-card.current { border-color: rgba(34,197,94,0.4); }
   .loc-title { font-size: 13.5px; font-weight: 600; color: #fff; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
   .loc-meta { font-size: 12px; color: var(--muted); margin-top: 3px; }
@@ -593,31 +449,39 @@
 
 <div id="sidebar">
   <div id="sidebar-header">
-    <div class="sb-top-row">
-      <button id="newChatBtn" class="sb-brand-btn" title="New Chat">
+    <div class="sb-brand-bar">
+      <div class="sb-brand-id">
         <span class="pa-logo-mark">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linejoin="round">
             <path d="M12 2.5L20 7.2V16.8L12 21.5L4 16.8V7.2L12 2.5Z"></path>
             <path d="M12 7.5L16 9.8V14.2L12 16.5L8 14.2V9.8L12 7.5Z" fill="currentColor"></path>
           </svg>
         </span>
-        <span>New Chat</span>
-        <span class="new-chat-plus">+</span>
-      </button>
+        <span class="sb-brand-name">Project AI</span>
+      </div>
       <button id="closeSidebarBtn" class="sb-icon-btn" title="Collapse Sidebar">
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="3" width="18" height="18" rx="3"></rect><line x1="9" y1="3" x2="9" y2="21"></line></svg>
       </button>
     </div>
 
-    <button id="homeNavBtn" class="sb-nav-btn">
-      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"></rect><rect x="14" y="3" width="7" height="7" rx="1.5"></rect><rect x="14" y="14" width="7" height="7" rx="1.5"></rect><rect x="3" y="14" width="7" height="7" rx="1.5"></rect></svg>
-      Workspace
+    <button id="newChatBtn" class="sb-newchat-btn" title="New Chat">
+      <span class="nc-icon">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"></path><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path></svg>
+      </span>
+      <span>New Chat</span>
+      <span class="nc-badge">+</span>
     </button>
 
-    <button id="codeNavBtn" class="sb-nav-btn">
-      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="7 8 3 12 7 16"></polyline><polyline points="17 8 21 12 17 16"></polyline><line x1="14" y1="4" x2="10" y2="20"></line></svg>
-      Code
-    </button>
+    <div class="sb-nav-group">
+      <button id="homeNavBtn" class="sb-nav-btn">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"></rect><rect x="14" y="3" width="7" height="7" rx="1.5"></rect><rect x="14" y="14" width="7" height="7" rx="1.5"></rect><rect x="3" y="14" width="7" height="7" rx="1.5"></rect></svg>
+        Workspace
+      </button>
+      <button id="codeNavBtn" class="sb-nav-btn">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="7 8 3 12 7 16"></polyline><polyline points="17 8 21 12 17 16"></polyline><line x1="14" y1="4" x2="10" y2="20"></line></svg>
+        Code
+      </button>
+    </div>
 
     <div id="searchWrap">
       <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
@@ -720,7 +584,7 @@ const PFP_KEY_PREFIX = "pjai_pfp_v1_";
 const LEGACY_MEMORY_KEY = "local_ai_trainer_memory_v3";
 const LEGACY_SEARCH_KEY = "local_ai_search_v4";
 const LEGACY_CONN_KEY = "pjai_conn_settings_v1";
-const APP_VERSION = "1.19";
+const APP_VERSION = "1.20";
 const NUM_CTX = 8192;
 const MAX_TEXT_ATTACHMENT_CHARS = 12000;
 
@@ -742,9 +606,7 @@ const COMMON_MODEL_PRESETS = [
   "huihui_ai/deepseek-r1-abliterated:8b"
 ];
 
-if (typeof marked !== 'undefined') {
-  marked.setOptions({ gfm: true, breaks: true });
-}
+if (typeof marked !== 'undefined') marked.setOptions({ gfm: true, breaks: true });
 
 function showToast(msg, type = 'success', duration = 3500) {
   const el = document.getElementById('toastPopup');
@@ -759,27 +621,16 @@ function showToast(msg, type = 'success', duration = 3500) {
 }
 
 function safeStorageSet(key, value, label = 'data') {
-  try {
-    localStorage.setItem(key, value);
-    return true;
-  } catch (err) {
-    showToast(`Could not save ${label} to browser storage (${err.name || 'QuotaExceeded'}).`, 'warn', 5000);
-    return false;
-  }
+  try { localStorage.setItem(key, value); return true; }
+  catch (err) { showToast(`Could not save ${label} to browser storage (${err.name || 'QuotaExceeded'}).`, 'warn', 5000); return false; }
 }
 
 function getDeviceId() {
   let id = localStorage.getItem(DEVICE_ID_KEY);
-  if (!id) {
-    id = 'dev_' + Math.random().toString(36).slice(2, 10) + '_' + Date.now().toString(36);
-    safeStorageSet(DEVICE_ID_KEY, id, 'device ID');
-  }
+  if (!id) { id = 'dev_' + Math.random().toString(36).slice(2, 10) + '_' + Date.now().toString(36); safeStorageSet(DEVICE_ID_KEY, id, 'device ID'); }
   return id;
 }
-
-function getSessionKey(uid) {
-  return (uid || currentUserId || 'guest') + ':' + getDeviceId();
-}
+function getSessionKey(uid) { return (uid || currentUserId || 'guest') + ':' + getDeviceId(); }
 
 function getBrowserDeviceLabel() {
   const ua = navigator.userAgent;
@@ -802,12 +653,9 @@ function compressImageDataUrl(dataUrl, maxDim = 200, quality = 0.82) {
         if (w >= h) { h = Math.round(h * (maxDim / w)); w = maxDim; }
         else { w = Math.round(w * (maxDim / h)); h = maxDim; }
       }
-      const canvas = document.createElement('canvas');
-      canvas.width = w; canvas.height = h;
-      const ctx = canvas.getContext('2d');
-      ctx.drawImage(img, 0, 0, w, h);
-      try { resolve(canvas.toDataURL('image/jpeg', quality)); }
-      catch (e) { resolve(dataUrl); }
+      const c = document.createElement('canvas'); c.width = w; c.height = h;
+      c.getContext('2d').drawImage(img, 0, 0, w, h);
+      try { resolve(c.toDataURL('image/jpeg', quality)); } catch (e) { resolve(dataUrl); }
     };
     img.onerror = () => resolve(dataUrl);
     img.src = dataUrl;
@@ -827,33 +675,33 @@ function createNativeSupabaseClient(url, anonKey) {
     setSession(sess) { currentSession = sess; },
     async getUser() {
       if (!currentSession || !currentSession.access_token) return { data: { user: null }, error: null };
-      const res = await fetch(url + '/auth/v1/user', { headers: headers() });
+      const res = await fetch(url + '/auth/v1/user', { headers: headers(), cache: 'no-store' });
       if (!res.ok) { currentSession = null; return { data: { user: null }, error: { message: 'Session expired' } }; }
       return { data: { user: await res.json() }, error: null };
     },
     async signInWithPassword({ email, password }) {
-      const res = await fetch(url + '/auth/v1/token?grant_type=password', { method: 'POST', headers: headers(), body: JSON.stringify({ email, password }) });
+      const res = await fetch(url + '/auth/v1/token?grant_type=password', { method: 'POST', headers: headers(), body: JSON.stringify({ email, password }), cache: 'no-store' });
       const data = await res.json();
       if (!res.ok) return { data: { user: null, session: null }, error: { message: data.error_description || data.msg || 'Invalid login credentials.' } };
       currentSession = data;
       return { data: { user: data.user, session: data }, error: null };
     },
     async signUp({ email, password, options }) {
-      const res = await fetch(url + '/auth/v1/signup', { method: 'POST', headers: headers(), body: JSON.stringify({ email, password, data: (options && options.data) || {} }) });
+      const res = await fetch(url + '/auth/v1/signup', { method: 'POST', headers: headers(), body: JSON.stringify({ email, password, data: (options && options.data) || {} }), cache: 'no-store' });
       const data = await res.json();
       if (!res.ok) return { data: { user: null, session: null }, error: { message: data.error_description || data.msg || 'Sign up failed.' } };
       if (data.access_token) currentSession = data;
       return { data: { user: data.user || data, session: data.access_token ? data : null }, error: null };
     },
     async updateUser({ password }) {
-      const res = await fetch(url + '/auth/v1/user', { method: 'PUT', headers: headers(), body: JSON.stringify({ password }) });
+      const res = await fetch(url + '/auth/v1/user', { method: 'PUT', headers: headers(), body: JSON.stringify({ password }), cache: 'no-store' });
       const data = await res.json();
       if (!res.ok) return { data: null, error: { message: data.msg || data.message || 'Password update failed.' } };
       return { data: { user: data }, error: null };
     },
     async signOut(scope = 'local') {
       if (currentSession && currentSession.access_token) {
-        try { await fetch(url + '/auth/v1/logout?scope=' + encodeURIComponent(scope), { method: 'POST', headers: headers() }); } catch (e) {}
+        try { await fetch(url + '/auth/v1/logout?scope=' + encodeURIComponent(scope), { method: 'POST', headers: headers(), cache: 'no-store' }); } catch (e) {}
       }
       currentSession = null; return { error: null };
     }
@@ -880,16 +728,12 @@ function createNativeSupabaseClient(url, anonKey) {
             ? 'resolution=merge-duplicates,return=representation'
             : ((method === 'PATCH' || method === 'POST') ? 'return=representation' : null);
           const res = await fetch(`${url}/rest/v1/${table}${params.length ? '?' + params.join('&') : ''}`, {
-            method,
-            headers: headers(prefer ? { 'Prefer': prefer } : {}),
-            body: bodyObj ? JSON.stringify(bodyObj) : undefined
+            method, headers: headers(prefer ? { 'Prefer': prefer } : {}),
+            body: bodyObj ? JSON.stringify(bodyObj) : undefined, cache: 'no-store'
           });
           const text = await res.text();
           let data = text ? JSON.parse(text) : null;
-          if (!res.ok) {
-            resolve({ data: null, error: { status: res.status, message: (data && (data.message || data.hint)) || ('Database error ' + res.status) } });
-            return;
-          }
+          if (!res.ok) { resolve({ data: null, error: { status: res.status, message: (data && (data.message || data.hint)) || ('Database error ' + res.status) } }); return; }
           if (isSingle) {
             data = Array.isArray(data) ? (data[0] || null) : data;
             if (!data) { resolve({ data: null, error: { status: 404, message: 'Row not found' } }); return; }
@@ -902,7 +746,7 @@ function createNativeSupabaseClient(url, anonKey) {
   }
   async function rpc(fnName, params = {}) {
     try {
-      const res = await fetch(`${url}/rest/v1/rpc/${fnName}`, { method: 'POST', headers: headers(), body: JSON.stringify(params) });
+      const res = await fetch(`${url}/rest/v1/rpc/${fnName}`, { method: 'POST', headers: headers(), body: JSON.stringify(params), cache: 'no-store' });
       const text = await res.text(); const data = text ? JSON.parse(text) : null;
       if (!res.ok) return { data: null, error: { status: res.status, message: (data && data.message) || ('RPC error ' + res.status) } };
       return { data, error: null };
@@ -917,46 +761,24 @@ const DEFAULT_CONN = () => ({ baseUrl: '', apiType: 'ollama', modelName: 'qwen3:
 const DEFAULT_SEARCH = () => ({ provider: 'searxng', tunnelUrl: '', tavilyApiKey: '', braveApiKey: '', think: false, enabledByDefault: false });
 
 let signedInProfile = null, currentUserId = null, authMode = 'signin', chats = [], activeChatId = null;
-let currentView = 'chat';
-let pendingChatMode = 'normal';
-let selectedChatIds = new Set();
-let workspaceFilter = 'all';
+let currentView = 'chat', pendingChatMode = 'normal', selectedChatIds = new Set(), workspaceFilter = 'all';
 let connected = false, availableModules = [], pendingAttachments = [], trainerMemory = [], searchQuery = '';
-let webSearchSettings = DEFAULT_SEARCH();
-let webSearchActive = false;
-let connSettings = DEFAULT_CONN();
-let currentAvatarUrl = null;
-let isGenerating = false;
-let activeAbortController = null;
-let editingMsgIdx = null;
-let cloudSyncTimer = null;
-let lastCloudUpdatedAt = null;
-let cloudSyncErrorNotified = false;
+let webSearchSettings = DEFAULT_SEARCH(), webSearchActive = false, connSettings = DEFAULT_CONN(), currentAvatarUrl = null;
+let isGenerating = false, activeAbortController = null, editingMsgIdx = null;
+let cloudSyncTimer = null, lastCloudUpdatedAt = null, cloudSyncErrorNotified = false, sessionRegistered = false, checkingSession = false;
 
-function normTunnel(v) {
-  try { return new URL((v || '').trim()).origin; } catch (e) { return ''; }
-}
-
-function getSortedChats(list = chats) {
-  return [...list].sort((a, b) => (b.pinned ? 1 : 0) - (a.pinned ? 1 : 0));
-}
+function normTunnel(v) { try { return new URL((v || '').trim()).origin; } catch (e) { return ''; } }
+function getSortedChats(list = chats) { return [...list].sort((a, b) => (b.pinned ? 1 : 0) - (a.pinned ? 1 : 0)); }
 
 function getModelSamplingPreset(modelName, isThinking) {
   const name = (modelName || '').toLowerCase();
-  if (name.includes('qwen3')) {
-    return isThinking
-      ? { temperature: 0.6, top_p: 0.95, top_k: 20, label: 'Qwen3 Thinking' }
-      : { temperature: 0.7, top_p: 0.8, top_k: 20, label: 'Qwen3 Non-Thinking' };
-  }
-  if (name.includes('gemma')) {
-    return { temperature: 1.0, top_k: 64, top_p: 0.95, label: 'Gemma' };
-  }
+  if (name.includes('qwen3')) return isThinking ? { temperature: 0.6, top_p: 0.95, top_k: 20, label: 'Qwen3 Thinking' } : { temperature: 0.7, top_p: 0.8, top_k: 20, label: 'Qwen3 Non-Thinking' };
+  if (name.includes('gemma')) return { temperature: 1.0, top_k: 64, top_p: 0.95, label: 'Gemma' };
   return { temperature: 0.7, top_p: 0.9, top_k: 40, label: 'Default' };
 }
 
 function getEffectiveSampling(chat, modelName, isThinking) {
-  const preset = getModelSamplingPreset(modelName, isThinking);
-  const ov = (chat && chat.samplingOverrides) || {};
+  const preset = getModelSamplingPreset(modelName, isThinking), ov = (chat && chat.samplingOverrides) || {};
   return {
     temperature: typeof ov.temperature === 'number' && !isNaN(ov.temperature) ? ov.temperature : preset.temperature,
     top_p: typeof ov.top_p === 'number' && !isNaN(ov.top_p) ? ov.top_p : preset.top_p,
@@ -965,10 +787,7 @@ function getEffectiveSampling(chat, modelName, isThinking) {
   };
 }
 
-function estimateTokens(text) {
-  return Math.ceil((text || '').length / 3.5);
-}
-
+function estimateTokens(text) { return Math.ceil((text || '').length / 3.5); }
 function estimateMessageTokens(msg) {
   let chars = (msg.content || '').length + 24;
   (msg.attachments || []).forEach(a => {
@@ -981,21 +800,14 @@ function estimateMessageTokens(msg) {
 function buildTokenBudgetHistory(allMessages, systemText, finalUserContent, doSearch) {
   const budget = Math.floor(NUM_CTX * 0.70);
   const currentUserMsg = allMessages[allMessages.length - 1];
-  const finalUserTokens = estimateTokens(finalUserContent != null ? finalUserContent : (currentUserMsg?.content || ''));
-  let used = estimateTokens(systemText) + finalUserTokens + 64;
-
+  let used = estimateTokens(systemText) + estimateTokens(finalUserContent != null ? finalUserContent : (currentUserMsg?.content || '')) + 64;
   let earlier = allMessages.slice(0, -1);
-  if (doSearch) {
-    earlier = earlier.filter(m => !(m.role === 'assistant' && (!m.sources || !m.sources.length)));
-  }
-
+  if (doSearch) earlier = earlier.filter(m => !(m.role === 'assistant' && (!m.sources || !m.sources.length)));
   const kept = [];
   for (let i = earlier.length - 1; i >= 0; i--) {
-    const m = earlier[i];
-    const t = estimateMessageTokens(m);
+    const t = estimateMessageTokens(earlier[i]);
     if (used + t > budget) break;
-    used += t;
-    kept.unshift(m);
+    used += t; kept.unshift(earlier[i]);
   }
   return [...kept, currentUserMsg];
 }
@@ -1005,9 +817,8 @@ async function refreshAuthSession() {
   if (!s || !s.refresh_token) return false;
   try {
     const r = await fetch(SUPABASE_URL + '/auth/v1/token?grant_type=refresh_token', {
-      method: 'POST',
-      headers: { apikey: SUPABASE_PUBLISHABLE_KEY, 'Content-Type': 'application/json' },
-      body: JSON.stringify({ refresh_token: s.refresh_token })
+      method: 'POST', headers: { apikey: SUPABASE_PUBLISHABLE_KEY, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ refresh_token: s.refresh_token }), cache: 'no-store'
     });
     if (!r.ok) return false;
     const ns = await r.json();
@@ -1019,9 +830,7 @@ async function refreshAuthSession() {
 
 async function dbWithAuthRetry(fn) {
   let res = await fn();
-  if (res && res.error && res.error.status === 401 && await refreshAuthSession()) {
-    res = await fn();
-  }
+  if (res && res.error && res.error.status === 401 && await refreshAuthSession()) res = await fn();
   return res;
 }
 
@@ -1037,7 +846,6 @@ async function authFetch(path, options = {}) {
   return r;
 }
 
-/* PER-USER LOCAL CACHE KEYS + ACCOUNT CLOUD SYNC */
 function getChatsStorageKey(uid = currentUserId) { return uid ? ('local_ai_chats_v3_' + uid) : 'local_ai_chats_v3_guest'; }
 function getConnStorageKey(uid = currentUserId) { return uid ? ('pjai_conn_settings_v2_' + uid) : LEGACY_CONN_KEY; }
 function getSearchStorageKey(uid = currentUserId) { return uid ? ('pjai_search_settings_v2_' + uid) : LEGACY_SEARCH_KEY; }
@@ -1079,26 +887,13 @@ function writeLocalAccountCache(uid) {
 
 async function flushCloudSync() {
   if (!currentUserId || !signedInProfile) return false;
-  clearTimeout(cloudSyncTimer);
-  cloudSyncTimer = null;
+  clearTimeout(cloudSyncTimer); cloudSyncTimer = null;
+  if (!(await verifyCurrentSessionActive(currentUserId))) return false;
   const nowIso = new Date().toISOString();
-  const payload = {
-    user_id: currentUserId,
-    chats,
-    conn_settings: connSettings,
-    search_settings: webSearchSettings,
-    trainer_memory: trainerMemory,
-    avatar_url: currentAvatarUrl || null,
-    updated_at: nowIso
-  };
-  const { data, error } = await dbWithAuthRetry(() =>
-    supabaseClient.from('user_data').upsert(payload, 'user_id').select('updated_at').single()
-  );
+  const payload = { user_id: currentUserId, chats, conn_settings: connSettings, search_settings: webSearchSettings, trainer_memory: trainerMemory, avatar_url: currentAvatarUrl || null, updated_at: nowIso };
+  const { data, error } = await dbWithAuthRetry(() => supabaseClient.from('user_data').upsert(payload, 'user_id').select('updated_at').single());
   if (error) {
-    if (!cloudSyncErrorNotified) {
-      cloudSyncErrorNotified = true;
-      showToast('Account sync failed: ' + error.message, 'error', 6000);
-    }
+    if (!cloudSyncErrorNotified) { cloudSyncErrorNotified = true; showToast('Account sync failed: ' + error.message, 'error', 6000); }
     return false;
   }
   cloudSyncErrorNotified = false;
@@ -1119,34 +914,20 @@ async function loadCloudUserData(uid, isRefresh = false) {
   const { data, error } = await dbWithAuthRetry(() =>
     supabaseClient.from('user_data').select('chats, conn_settings, search_settings, trainer_memory, avatar_url, updated_at').eq('user_id', uid).single()
   );
-
   if (error) {
-    if (error.status === 404) {
-      // First time syncing this account: upload any existing local data
-      await flushCloudSync();
-    } else if (!isRefresh && !cloudSyncErrorNotified) {
-      cloudSyncErrorNotified = true;
-      showToast('Could not load account cloud sync: ' + error.message, 'warn', 6000);
-    }
+    if (error.status === 404) await flushCloudSync();
+    else if (!isRefresh && !cloudSyncErrorNotified) { cloudSyncErrorNotified = true; showToast('Could not load account data: ' + error.message, 'warn', 6000); }
     return;
   }
-
-  if (isRefresh && lastCloudUpdatedAt && data.updated_at && data.updated_at <= lastCloudUpdatedAt) {
-    return;
-  }
+  if (isRefresh && lastCloudUpdatedAt && data.updated_at && data.updated_at <= lastCloudUpdatedAt) return;
 
   const cloudChats = Array.isArray(data.chats) ? data.chats : [];
   const cloudConn = data.conn_settings && typeof data.conn_settings === 'object' ? data.conn_settings : {};
   const cloudSearch = data.search_settings && typeof data.search_settings === 'object' ? data.search_settings : {};
   const cloudMemory = Array.isArray(data.trainer_memory) ? data.trainer_memory : [];
-
-  // If cloud is completely empty on first login but this device had local data, push local up
   const cloudIsEmpty = !cloudChats.length && !cloudConn.baseUrl && !cloudSearch.tunnelUrl && !cloudSearch.tavilyApiKey && !cloudSearch.braveApiKey && !cloudMemory.length && !data.avatar_url;
   const localHasData = chats.length > 0 || !!connSettings.baseUrl || !!webSearchSettings.tunnelUrl || !!webSearchSettings.tavilyApiKey || !!webSearchSettings.braveApiKey || trainerMemory.length > 0 || !!currentAvatarUrl;
-  if (!isRefresh && cloudIsEmpty && localHasData) {
-    await flushCloudSync();
-    return;
-  }
+  if (!isRefresh && cloudIsEmpty && localHasData) { await flushCloudSync(); return; }
 
   chats = cloudChats;
   connSettings = Object.assign(DEFAULT_CONN(), cloudConn);
@@ -1154,72 +935,60 @@ async function loadCloudUserData(uid, isRefresh = false) {
   trainerMemory = cloudMemory;
   currentAvatarUrl = data.avatar_url || null;
   lastCloudUpdatedAt = data.updated_at || null;
-
   if (activeChatId && !chats.some(c => c.id === activeChatId)) activeChatId = null;
   writeLocalAccountCache(uid);
-  updateUserAvatars();
-  paintThinkBtn();
-  updateConnectionUIState();
-  renderSidebar();
+  updateUserAvatars(); paintThinkBtn(); updateConnectionUIState(); renderSidebar();
   if (!isGenerating && editingMsgIdx === null) renderChat();
 }
 
-/* CLOUD-SYNCED LOGIN LOCATIONS & REMOTE SIGN-OUT */
+/* CLOUD LOGIN SESSIONS + LIVE REMOTE SIGN-OUT */
 async function registerOrUpdateLoginSession(uid, isFreshLogin = false) {
   if (!uid) return;
-  const session_key = getSessionKey(uid);
-  const device_id = getDeviceId();
-  const device = getBrowserDeviceLabel();
-  const timezone = Intl.DateTimeFormat().resolvedOptions().timeZone || 'Unknown TZ';
-  const nowIso = new Date().toISOString();
-
-  const baseRow = {
-    session_key,
-    user_id: uid,
-    device_id,
-    device,
-    location: timezone,
-    ip: '',
-    timezone,
-    last_active: nowIso
-  };
-  if (isFreshLogin) baseRow.revoked = false;
-
-  // Register immediately so the device shows up on all other devices right away
-  await dbWithAuthRetry(() =>
-    supabaseClient.from('login_sessions').upsert(baseRow, 'session_key')
-  );
-
-  // Enrich with city/region/IP in background
+  const session_key = getSessionKey(uid), device_id = getDeviceId(), device = getBrowserDeviceLabel();
+  const timezone = Intl.DateTimeFormat().resolvedOptions().timeZone || 'Unknown TZ', nowIso = new Date().toISOString();
+  const row = { session_key, user_id: uid, device_id, device, location: timezone, ip: '', timezone, last_active: nowIso };
+  if (isFreshLogin) row.revoked = false;
+  const { error } = await dbWithAuthRetry(() => supabaseClient.from('login_sessions').upsert(row, 'session_key'));
+  if (!error) sessionRegistered = true;
   try {
     const r = await fetch('https://ipapi.co/json/', { signal: AbortSignal.timeout(3500) });
     if (r.ok) {
       const geo = await r.json();
       const parts = [geo.city, geo.region, geo.country_code].filter(Boolean);
-      const location = parts.length ? parts.join(', ') : timezone;
-      const ip = geo.ip || '';
-      await dbWithAuthRetry(() =>
-        supabaseClient.from('login_sessions').update({ location, ip, last_active: new Date().toISOString() }).eq('session_key', session_key)
-      );
-      if (settingsOverlay.classList.contains('open') && activeSettingsPanel === 'locations') {
-        renderLocationsPanel();
-      }
+      const location = parts.length ? parts.join(', ') : timezone, ip = geo.ip || '';
+      await dbWithAuthRetry(() => supabaseClient.from('login_sessions').update({ location, ip, last_active: new Date().toISOString() }).eq('session_key', session_key));
+      if (settingsOverlay.classList.contains('open') && activeSettingsPanel === 'locations') renderLocationsPanel();
     }
   } catch (e) {}
 }
 
 async function verifyCurrentSessionActive(uid = currentUserId) {
-  if (!uid) return true;
-  const session_key = getSessionKey(uid);
-  const { data, error } = await dbWithAuthRetry(() =>
-    supabaseClient.from('login_sessions').select('revoked').eq('session_key', session_key).single()
-  );
-  if (error) return true; // If offline or SQL not set up yet, don't force logout
-  if (data && data.revoked === true) {
-    await forceLocalSignOut('This device was signed out from another location.');
-    return false;
+  if (!uid || checkingSession) return true;
+  checkingSession = true;
+  try {
+    const session_key = getSessionKey(uid);
+    const { data, error } = await dbWithAuthRetry(() =>
+      supabaseClient.from('login_sessions').select('revoked').eq('session_key', session_key).single()
+    );
+    if (error) {
+      if (error.status === 404 && sessionRegistered) {
+        await forceLocalSignOut('This device was signed out from another location.');
+        return false;
+      }
+      if (error.status === 401) {
+        await forceLocalSignOut('Your session has expired. Please sign in again.');
+        return false;
+      }
+      return true;
+    }
+    if (data && data.revoked === true) {
+      await forceLocalSignOut('This device was signed out from another location.');
+      return false;
+    }
+    return true;
+  } finally {
+    checkingSession = false;
   }
-  return true;
 }
 
 async function forceLocalSignOut(noticeMsg) {
@@ -1228,35 +997,21 @@ async function forceLocalSignOut(noticeMsg) {
   saveRememberedSession(null, false);
   await supabaseClient.auth.signOut('local');
   resetClientAccountState();
-  if (noticeMsg) {
-    authMessage(noticeMsg, true);
-    showToast(noticeMsg, 'warn', 5000);
-  }
+  if (noticeMsg) { authMessage(noticeMsg, true); showToast(noticeMsg, 'warn', 5500); }
 }
 
 function resetClientAccountState() {
-  signedInProfile = null; currentUserId = null;
-  chats = []; activeChatId = null;
-  pendingAttachments = []; trainerMemory = [];
-  connSettings = DEFAULT_CONN();
-  webSearchSettings = DEFAULT_SEARCH();
-  webSearchActive = false;
-  connected = false; availableModules = [];
-  currentAvatarUrl = null; lastCloudUpdatedAt = null; cloudSyncErrorNotified = false;
+  signedInProfile = null; currentUserId = null; sessionRegistered = false;
+  chats = []; activeChatId = null; pendingAttachments = []; trainerMemory = [];
+  connSettings = DEFAULT_CONN(); webSearchSettings = DEFAULT_SEARCH(); webSearchActive = false;
+  connected = false; availableModules = []; currentAvatarUrl = null; lastCloudUpdatedAt = null; cloudSyncErrorNotified = false;
   editingMsgIdx = null; currentView = 'chat'; pendingChatMode = 'normal'; selectedChatIds.clear();
   document.getElementById('main').classList.remove('code-mode');
   document.getElementById('settingsOverlay').classList.remove('open');
-  document.getElementById('chatList').innerHTML = '';
-  document.getElementById('chat').innerHTML = '';
-  document.getElementById('chatTitleDisplay').textContent = '';
-  document.getElementById('authUsername').value = '';
-  document.getElementById('authEmail').value = '';
-  document.getElementById('authPassword').value = '';
-  document.getElementById('authInviteCode').value = '';
-  updateUserAvatars();
-  paintThinkBtn();
-  updateConnectionUIState();
-  setAuthMode('signin');
+  document.getElementById('chatList').innerHTML = ''; document.getElementById('chat').innerHTML = ''; document.getElementById('chatTitleDisplay').textContent = '';
+  document.getElementById('authUsername').value = ''; document.getElementById('authEmail').value = '';
+  document.getElementById('authPassword').value = ''; document.getElementById('authInviteCode').value = '';
+  updateUserAvatars(); paintThinkBtn(); updateConnectionUIState(); setAuthMode('signin');
   document.getElementById("authGate").style.display = "flex";
 }
 
@@ -1269,27 +1024,10 @@ function savePfp(uid, dataUrl) {
     scheduleCloudSync(true);
   }
 }
-
-function saveChats() {
-  if (!currentUserId) return;
-  safeStorageSet(getChatsStorageKey(currentUserId), JSON.stringify(chats), 'chat history');
-  scheduleCloudSync(false);
-}
-function saveMemory() {
-  if (!currentUserId) return;
-  safeStorageSet(getMemoryStorageKey(currentUserId), JSON.stringify(trainerMemory), 'Trainer memories');
-  scheduleCloudSync(true);
-}
-function saveConnSettings() {
-  if (!currentUserId) return;
-  safeStorageSet(getConnStorageKey(currentUserId), JSON.stringify(connSettings), 'connection settings');
-  scheduleCloudSync(true);
-}
-function saveSearchSettings() {
-  if (!currentUserId) return;
-  safeStorageSet(getSearchStorageKey(currentUserId), JSON.stringify(webSearchSettings), 'search settings');
-  scheduleCloudSync(true);
-}
+function saveChats() { if (!currentUserId) return; safeStorageSet(getChatsStorageKey(currentUserId), JSON.stringify(chats), 'chat history'); scheduleCloudSync(false); }
+function saveMemory() { if (!currentUserId) return; safeStorageSet(getMemoryStorageKey(currentUserId), JSON.stringify(trainerMemory), 'Trainer memories'); scheduleCloudSync(true); }
+function saveConnSettings() { if (!currentUserId) return; safeStorageSet(getConnStorageKey(currentUserId), JSON.stringify(connSettings), 'connection settings'); scheduleCloudSync(true); }
+function saveSearchSettings() { if (!currentUserId) return; safeStorageSet(getSearchStorageKey(currentUserId), JSON.stringify(webSearchSettings), 'search settings'); scheduleCloudSync(true); }
 
 function isVisionCapableModel(name) { return /vl|llava|bakllava|moondream|minicpm-v|vision|gemma3|gemma4|pixtral|granite3\.2-vision|llama3\.2-vision|qwen2\.5vl|qwen3-vl/i.test(name || ''); }
 function getBestVisionModel(preferredModel) {
@@ -1308,8 +1046,7 @@ function authMessage(msg, isError = false) { const el = document.getElementById(
 function escapeHtml(str) { const d = document.createElement('div'); d.textContent = str == null ? '' : String(str); return d.innerHTML; }
 
 function setAuthMode(mode) {
-  authMode = mode;
-  const isSignup = mode === 'signup';
+  authMode = mode; const isSignup = mode === 'signup';
   const userInput = document.getElementById('authUsername');
   document.getElementById('authTabSignIn').classList.toggle('active', !isSignup);
   document.getElementById('authTabSignUp').classList.toggle('active', isSignup);
@@ -1361,7 +1098,6 @@ function updateUserAvatars() {
 async function loadSignedInProfile(isFreshLogin = false) {
   let { data: { user } } = await supabaseClient.auth.getUser();
   if (!user) {
-    // getUser() clears the session when the token has expired, so restore the saved one and refresh it
     const saved = loadRememberedSession();
     if (saved) {
       supabaseClient.auth.setSession(saved);
@@ -1371,7 +1107,6 @@ async function loadSignedInProfile(isFreshLogin = false) {
   if (!user) { resetClientAccountState(); return false; }
   currentUserId = user.id;
 
-  // On restored session, verify this device wasn't remotely revoked
   if (!isFreshLogin) {
     const ok = await verifyCurrentSessionActive(user.id);
     if (!ok) return false;
@@ -1393,10 +1128,7 @@ async function loadSignedInProfile(isFreshLogin = false) {
 
   await registerOrUpdateLoginSession(user.id, isFreshLogin);
   await loadCloudUserData(user.id, false);
-  updateUserAvatars();
-  renderSidebar();
-  renderChat();
-  updateConnectionUIState();
+  updateUserAvatars(); renderSidebar(); renderChat(); updateConnectionUIState();
   return true;
 }
 
@@ -1444,11 +1176,8 @@ async function submitAuth() {
 async function handleSignOut(allSessions = false) {
   stopGeneration();
   if (currentUserId) {
-    if (allSessions) {
-      await dbWithAuthRetry(() => supabaseClient.from('login_sessions').update({ revoked: true }).eq('user_id', currentUserId));
-    } else {
-      await dbWithAuthRetry(() => supabaseClient.from('login_sessions').update({ revoked: true }).eq('session_key', getSessionKey(currentUserId)));
-    }
+    if (allSessions) await dbWithAuthRetry(() => supabaseClient.from('login_sessions').update({ revoked: true }).eq('user_id', currentUserId));
+    else await dbWithAuthRetry(() => supabaseClient.from('login_sessions').update({ revoked: true }).eq('session_key', getSessionKey(currentUserId)));
   }
   clearTimeout(cloudSyncTimer);
   saveRememberedSession(null, false);
@@ -1463,16 +1192,20 @@ function paintThinkBtn() {
   btn.title = webSearchSettings.think ? 'Thinking: ON (smarter, slower)' : 'Thinking: OFF (faster)';
 }
 
+/* DRAFT CHAT (doesn't create a chat until you send a message or upload a file) */
+function startDraftChat(mode = 'normal') {
+  activeChatId = null;
+  currentView = 'chat';
+  pendingChatMode = mode === 'code' ? 'code' : 'normal';
+  editingMsgIdx = null;
+  renderSidebar();
+  renderChat();
+  const inp = document.getElementById('userInput');
+  if (inp && !inp.disabled) inp.focus();
+}
+
 function createNewChat(mode = 'normal') {
   const isCode = mode === 'code';
-  const existing = getActiveChat();
-  if (existing && existing.messages.length === 0 && (existing.mode || 'normal') === mode) {
-    currentView = 'chat';
-    pendingChatMode = mode;
-    renderSidebar();
-    renderChat();
-    return existing;
-  }
   const prefix = isCode ? 'Code ' : 'Chat ';
   let maxNum = 0;
   chats.forEach(c => {
@@ -1483,19 +1216,14 @@ function createNewChat(mode = 'normal') {
     id: 'c' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
     title: prefix + (maxNum + 1),
     mode: isCode ? 'code' : 'normal',
-    pinned: false,
-    messages: [],
-    systemPrompt: '',
-    samplingOverrides: {}
+    pinned: false, messages: [], systemPrompt: '', samplingOverrides: {}
   };
   chats.unshift(chat);
   activeChatId = chat.id;
   currentView = 'chat';
   pendingChatMode = chat.mode;
   editingMsgIdx = null;
-  saveChats();
-  renderSidebar();
-  renderChat();
+  saveChats(); renderSidebar(); renderChat();
   return chat;
 }
 
@@ -1524,8 +1252,7 @@ function togglePinChat(id) {
 }
 
 function syncVisualMode() {
-  const mainEl = document.getElementById('main');
-  const inputBar = document.getElementById('inputBar');
+  const mainEl = document.getElementById('main'), inputBar = document.getElementById('inputBar');
   const chat = getActiveChat();
   const isCode = currentView === 'chat' && (chat ? chat.mode === 'code' : pendingChatMode === 'code');
   mainEl.classList.toggle('code-mode', isCode);
@@ -1551,10 +1278,7 @@ function renderSidebar() {
     item.innerHTML = `${pinBadge}${codeBadge}<span class="title">${escapeHtml(chat.title)}</span><button class="icon-btn rename" title="Rename">✎</button><button class="icon-btn delete" title="Delete">🗑</button>`;
     item.querySelector('.title').addEventListener('click', () => {
       if (isGenerating) stopGeneration();
-      activeChatId = chat.id;
-      currentView = 'chat';
-      pendingChatMode = chat.mode || 'normal';
-      editingMsgIdx = null;
+      activeChatId = chat.id; currentView = 'chat'; pendingChatMode = chat.mode || 'normal'; editingMsgIdx = null;
       if (window.innerWidth <= 768) sidebarEl.classList.add('collapsed');
       renderSidebar(); renderChat();
     });
@@ -1590,41 +1314,25 @@ function formatMessage(text) {
 
   let sanitizedHtml = '';
   if (typeof marked !== 'undefined' && typeof DOMPurify !== 'undefined') {
-    const rawHtml = marked.parse(cleaned);
-    sanitizedHtml = DOMPurify.sanitize(rawHtml, { USE_PROFILES: { html: true } });
+    sanitizedHtml = DOMPurify.sanitize(marked.parse(cleaned), { USE_PROFILES: { html: true } });
   } else {
     sanitizedHtml = escapeHtml(cleaned).replace(/\n/g, '<br>');
   }
 
   const temp = document.createElement('div');
   temp.innerHTML = sanitizedHtml;
-
   temp.querySelectorAll('a').forEach(a => {
     const href = (a.getAttribute('href') || '').trim();
-    if (/^(https?:|mailto:)/i.test(href)) {
-      a.setAttribute('target', '_blank');
-      a.setAttribute('rel', 'noopener noreferrer');
-    } else {
-      a.removeAttribute('href');
-    }
+    if (/^(https?:|mailto:)/i.test(href)) { a.setAttribute('target', '_blank'); a.setAttribute('rel', 'noopener noreferrer'); }
+    else a.removeAttribute('href');
   });
-
   temp.querySelectorAll('pre').forEach(pre => {
     const codeEl = pre.querySelector('code');
-    if (codeEl && typeof hljs !== 'undefined') {
-      try { hljs.highlightElement(codeEl); } catch (e) {}
-    }
-    const w = document.createElement('div');
-    w.className = 'code-block-wrapper';
-    const b = document.createElement('button');
-    b.className = 'code-copy-btn';
-    b.type = 'button';
-    b.textContent = 'Copy';
-    pre.parentNode.insertBefore(w, pre);
-    w.appendChild(pre);
-    w.appendChild(b);
+    if (codeEl && typeof hljs !== 'undefined') { try { hljs.highlightElement(codeEl); } catch (e) {} }
+    const w = document.createElement('div'); w.className = 'code-block-wrapper';
+    const b = document.createElement('button'); b.className = 'code-copy-btn'; b.type = 'button'; b.textContent = 'Copy';
+    pre.parentNode.insertBefore(w, pre); w.appendChild(pre); w.appendChild(b);
   });
-
   return temp.innerHTML;
 }
 
@@ -1632,9 +1340,7 @@ function renderSourcesHtml(sources) {
   if (!sources || !sources.length) return '';
   const valid = sources.filter(s => /^https?:\/\//i.test(s.url || ''));
   if (!valid.length) return '';
-  return `<div class="search-sources">` +
-    valid.map(s => `<a href="${escapeHtml(s.url)}" target="_blank" rel="noopener noreferrer">🔗 ${escapeHtml(s.title)}</a>`).join('') +
-    `</div>`;
+  return `<div class="search-sources">` + valid.map(s => `<a href="${escapeHtml(s.url)}" target="_blank" rel="noopener noreferrer">🔗 ${escapeHtml(s.title)}</a>`).join('') + `</div>`;
 }
 
 function renderWorkspaceView() {
@@ -1651,30 +1357,25 @@ function renderWorkspaceView() {
     if (searchQuery && !(c.title || '').toLowerCase().includes(searchQuery.toLowerCase())) return false;
     return true;
   });
-
   const visibleIds = sorted.map(c => c.id);
   const allSelected = visibleIds.length > 0 && visibleIds.every(id => selectedChatIds.has(id));
   const selCount = selectedChatIds.size;
 
   const rowsHtml = sorted.length
     ? sorted.map(c => {
-        const checked = selectedChatIds.has(c.id);
-        const msgCount = (c.messages || []).length;
+        const checked = selectedChatIds.has(c.id), msgCount = (c.messages || []).length;
         const lastMsg = msgCount ? (c.messages[msgCount - 1].content || '').replace(/\s+/g, ' ').trim().slice(0, 90) : 'Empty chat';
         const pinTag = c.pinned ? '<span class="chat-badge-pin">★ Pinned</span>' : '';
         const codeTag = c.mode === 'code' ? '<span class="chat-badge-code">&lt;/&gt; Code</span>' : '';
         return `
-          <div class="ws-row ${checked ? 'selected' : ''}" data-ws-row="${escapeHtml(c.id)}">
-            <input type="checkbox" class="ws-row-chk" data-ws-chk="${escapeHtml(c.id)}" ${checked ? 'checked' : ''}>
+          <div class="ws-row ${checked ? 'selected' : ''}">
+            <input type="checkbox" data-ws-chk="${escapeHtml(c.id)}" ${checked ? 'checked' : ''}>
             <div class="ws-row-main" data-ws-open="${escapeHtml(c.id)}">
-              <div class="ws-row-top">
-                <span class="ws-row-title">${escapeHtml(c.title)}</span>
-                ${pinTag}${codeTag}
-              </div>
+              <div class="ws-row-top"><span class="ws-row-title">${escapeHtml(c.title)}</span>${pinTag}${codeTag}</div>
               <div class="ws-row-meta">${msgCount} message${msgCount === 1 ? '' : 's'} · ${escapeHtml(lastMsg || 'Empty chat')}</div>
             </div>
             <div class="ws-row-actions">
-              <button type="button" class="ws-btn" data-ws-pin="${escapeHtml(c.id)}" title="${c.pinned ? 'Unpin' : 'Pin'}">${c.pinned ? 'Unpin' : 'Pin'}</button>
+              <button type="button" class="ws-btn" data-ws-pin="${escapeHtml(c.id)}">${c.pinned ? 'Unpin' : 'Pin'}</button>
               <button type="button" class="ws-btn" data-ws-rename="${escapeHtml(c.id)}">Rename</button>
               <button type="button" class="ws-btn danger" data-ws-del="${escapeHtml(c.id)}">Delete</button>
             </div>
@@ -1685,27 +1386,21 @@ function renderWorkspaceView() {
   chatEl.innerHTML = `
     <div id="workspaceView">
       <div class="ws-header">
-        <div>
-          <h1>Workspace</h1>
-          <p>${chats.length} total chat${chats.length === 1 ? '' : 's'} · Synced to your account across devices.</p>
-        </div>
+        <div><h1>Workspace</h1><p>${chats.length} total chat${chats.length === 1 ? '' : 's'} · Select multiple to pin, duplicate, export, or delete.</p></div>
         <div class="ws-head-actions">
           <button type="button" class="settings-btn secondary" id="wsNewCodeBtn">&lt;/&gt; New Code</button>
           <button type="button" class="settings-btn" id="wsNewChatBtn">+ New Chat</button>
         </div>
       </div>
-
       <div class="ws-filters">
         <button type="button" class="ws-filter-pill ${workspaceFilter === 'all' ? 'active' : ''}" data-ws-filter="all">All (${chats.length})</button>
         <button type="button" class="ws-filter-pill ${workspaceFilter === 'pinned' ? 'active' : ''}" data-ws-filter="pinned">Pinned (${chats.filter(c => c.pinned).length})</button>
         <button type="button" class="ws-filter-pill ${workspaceFilter === 'code' ? 'active' : ''}" data-ws-filter="code">Code (${chats.filter(c => c.mode === 'code').length})</button>
       </div>
-
       <div class="ws-toolbar">
         <label class="ws-select-all">
           <input type="checkbox" id="wsSelectAllChk" ${allSelected ? 'checked' : ''} ${visibleIds.length === 0 ? 'disabled' : ''}>
-          <span>Select all</span>
-          <span class="ws-sel-count">${selCount} selected</span>
+          <span>Select all</span><span class="ws-sel-count">${selCount} selected</span>
         </label>
         <div class="ws-bulk-btns">
           <button type="button" class="ws-btn" id="wsBulkPinBtn" ${selCount === 0 ? 'disabled' : ''}>Pin</button>
@@ -1715,98 +1410,58 @@ function renderWorkspaceView() {
           <button type="button" class="ws-btn danger" id="wsBulkDeleteBtn" ${selCount === 0 ? 'disabled' : ''}>Delete</button>
         </div>
       </div>
-
       <div class="ws-list">${rowsHtml}</div>
     </div>`;
 
-  document.getElementById('wsNewChatBtn').addEventListener('click', () => createNewChat('normal'));
-  document.getElementById('wsNewCodeBtn').addEventListener('click', () => createNewChat('code'));
-
-  chatEl.querySelectorAll('[data-ws-filter]').forEach(btn => btn.addEventListener('click', () => {
-    workspaceFilter = btn.dataset.wsFilter;
-    renderChat();
-  }));
-
+  document.getElementById('wsNewChatBtn').addEventListener('click', () => startDraftChat('normal'));
+  document.getElementById('wsNewCodeBtn').addEventListener('click', () => startDraftChat('code'));
+  chatEl.querySelectorAll('[data-ws-filter]').forEach(btn => btn.addEventListener('click', () => { workspaceFilter = btn.dataset.wsFilter; renderChat(); }));
   document.getElementById('wsSelectAllChk').addEventListener('change', (e) => {
-    if (e.target.checked) visibleIds.forEach(id => selectedChatIds.add(id));
-    else visibleIds.forEach(id => selectedChatIds.delete(id));
+    if (e.target.checked) visibleIds.forEach(id => selectedChatIds.add(id)); else visibleIds.forEach(id => selectedChatIds.delete(id));
     renderChat();
   });
-
   chatEl.querySelectorAll('[data-ws-chk]').forEach(chk => chk.addEventListener('change', () => {
-    const id = chk.dataset.wsChk;
-    if (chk.checked) selectedChatIds.add(id); else selectedChatIds.delete(id);
+    if (chk.checked) selectedChatIds.add(chk.dataset.wsChk); else selectedChatIds.delete(chk.dataset.wsChk);
     renderChat();
   }));
-
   chatEl.querySelectorAll('[data-ws-open]').forEach(el => el.addEventListener('click', () => {
-    const target = chats.find(c => c.id === el.dataset.wsOpen);
-    if (!target) return;
-    activeChatId = target.id;
-    currentView = 'chat';
-    pendingChatMode = target.mode || 'normal';
-    editingMsgIdx = null;
+    const target = chats.find(c => c.id === el.dataset.wsOpen); if (!target) return;
+    activeChatId = target.id; currentView = 'chat'; pendingChatMode = target.mode || 'normal'; editingMsgIdx = null;
     renderSidebar(); renderChat();
   }));
-
   chatEl.querySelectorAll('[data-ws-pin]').forEach(btn => btn.addEventListener('click', () => togglePinChat(btn.dataset.wsPin)));
   chatEl.querySelectorAll('[data-ws-rename]').forEach(btn => btn.addEventListener('click', () => {
-    const target = chats.find(c => c.id === btn.dataset.wsRename);
-    if (!target) return;
-    const next = prompt('Rename chat:', target.title);
-    if (next && next.trim()) renameChat(target.id, next);
+    const target = chats.find(c => c.id === btn.dataset.wsRename); if (!target) return;
+    const next = prompt('Rename chat:', target.title); if (next && next.trim()) renameChat(target.id, next);
   }));
   chatEl.querySelectorAll('[data-ws-del]').forEach(btn => btn.addEventListener('click', () => {
     const target = chats.find(c => c.id === btn.dataset.wsDel);
     if (target && confirm('Delete "' + target.title + '"?')) deleteChat(target.id);
   }));
-
-  document.getElementById('wsBulkPinBtn').addEventListener('click', () => {
-    chats.forEach(c => { if (selectedChatIds.has(c.id)) c.pinned = true; });
-    saveChats(); renderSidebar(); renderChat();
-    showToast(`Pinned ${selCount} chat${selCount === 1 ? '' : 's'}`);
-  });
-  document.getElementById('wsBulkUnpinBtn').addEventListener('click', () => {
-    chats.forEach(c => { if (selectedChatIds.has(c.id)) c.pinned = false; });
-    saveChats(); renderSidebar(); renderChat();
-    showToast(`Unpinned ${selCount} chat${selCount === 1 ? '' : 's'}`);
-  });
+  document.getElementById('wsBulkPinBtn').addEventListener('click', () => { chats.forEach(c => { if (selectedChatIds.has(c.id)) c.pinned = true; }); saveChats(); renderSidebar(); renderChat(); showToast(`Pinned ${selCount} chat${selCount === 1 ? '' : 's'}`); });
+  document.getElementById('wsBulkUnpinBtn').addEventListener('click', () => { chats.forEach(c => { if (selectedChatIds.has(c.id)) c.pinned = false; }); saveChats(); renderSidebar(); renderChat(); showToast(`Unpinned ${selCount} chat${selCount === 1 ? '' : 's'}`); });
   document.getElementById('wsBulkDupBtn').addEventListener('click', () => {
     const copies = [];
     chats.forEach(c => {
       if (selectedChatIds.has(c.id)) {
         const clone = JSON.parse(JSON.stringify(c));
-        clone.id = 'c' + Date.now() + '_' + Math.random().toString(36).slice(2, 6);
-        clone.title = c.title + ' (Copy)';
-        clone.pinned = false;
+        clone.id = 'c' + Date.now() + '_' + Math.random().toString(36).slice(2, 6); clone.title = c.title + ' (Copy)'; clone.pinned = false;
         copies.push(clone);
       }
     });
-    if (copies.length) {
-      chats = [...copies, ...chats];
-      selectedChatIds.clear();
-      saveChats(); renderSidebar(); renderChat();
-      showToast(`Duplicated ${copies.length} chat${copies.length === 1 ? '' : 's'}`);
-    }
+    if (copies.length) { chats = [...copies, ...chats]; selectedChatIds.clear(); saveChats(); renderSidebar(); renderChat(); showToast(`Duplicated ${copies.length} chat${copies.length === 1 ? '' : 's'}`); }
   });
   document.getElementById('wsBulkExportBtn').addEventListener('click', () => {
-    const chosen = chats.filter(c => selectedChatIds.has(c.id));
-    if (!chosen.length) return;
+    const chosen = chats.filter(c => selectedChatIds.has(c.id)); if (!chosen.length) return;
     const blob = new Blob([JSON.stringify(chosen, null, 2)], { type: 'application/json' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a'); a.href = url; a.download = 'project_ai_selected_chats.json'; a.click();
-    URL.revokeObjectURL(url);
-    showToast(`Exported ${chosen.length} chat${chosen.length === 1 ? '' : 's'}`);
+    const url = URL.createObjectURL(blob); const a = document.createElement('a'); a.href = url; a.download = 'project_ai_selected_chats.json'; a.click(); URL.revokeObjectURL(url);
   });
   document.getElementById('wsBulkDeleteBtn').addEventListener('click', () => {
-    if (!selCount) return;
-    if (!confirm(`Delete ${selCount} selected chat${selCount === 1 ? '' : 's'}? This cannot be undone.`)) return;
+    if (!selCount || !confirm(`Delete ${selCount} selected chat${selCount === 1 ? '' : 's'}? This cannot be undone.`)) return;
     if (isGenerating && selectedChatIds.has(activeChatId)) stopGeneration();
     chats = chats.filter(c => !selectedChatIds.has(c.id));
     if (selectedChatIds.has(activeChatId)) activeChatId = null;
-    selectedChatIds.clear();
-    saveChats(); renderSidebar(); renderChat();
-    showToast(`Deleted ${selCount} chat${selCount === 1 ? '' : 's'}`);
+    selectedChatIds.clear(); saveChats(); renderSidebar(); renderChat(); showToast(`Deleted ${selCount} chat${selCount === 1 ? '' : 's'}`);
   });
 }
 
@@ -1815,11 +1470,7 @@ function renderChat() {
   const chatEl = document.getElementById('chat');
   chatEl.innerHTML = '';
   if (!signedInProfile) return;
-
-  if (currentView === 'workspace') {
-    renderWorkspaceView();
-    return;
-  }
+  if (currentView === 'workspace') { renderWorkspaceView(); return; }
 
   const chat = getActiveChat();
   const isCodeMode = chat ? chat.mode === 'code' : pendingChatMode === 'code';
@@ -1833,11 +1484,7 @@ function renderChat() {
       chatEl.innerHTML = `
         <div id="heroState">
           <div class="hero-logo-box code-hero">
-            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
-              <polyline points="7 8 3 12 7 16"></polyline>
-              <polyline points="17 8 21 12 17 16"></polyline>
-              <line x1="14" y1="4" x2="10" y2="20"></line>
-            </svg>
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><polyline points="7 8 3 12 7 16"></polyline><polyline points="17 8 21 12 17 16"></polyline><line x1="14" y1="4" x2="10" y2="20"></line></svg>
           </div>
           <h1>Hi, ${name}.</h1>
           <div class="hero-subtitle code-sub">What should we get coding?</div>
@@ -1848,10 +1495,7 @@ function renderChat() {
     chatEl.innerHTML = `
       <div id="heroState">
         <div class="hero-logo-box">
-          <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round">
-            <path d="M12 2.5L20 7.2V16.8L12 21.5L4 16.8V7.2L12 2.5Z"></path>
-            <path d="M12 7.5L16 9.8V14.2L12 16.5L8 14.2V9.8L12 7.5Z" fill="currentColor"></path>
-          </svg>
+          <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><path d="M12 2.5L20 7.2V16.8L12 21.5L4 16.8V7.2L12 2.5Z"></path><path d="M12 7.5L16 9.8V14.2L12 16.5L8 14.2V9.8L12 7.5Z" fill="currentColor"></path></svg>
         </div>
         <h1>Hello, ${name}</h1>
         <div class="hero-subtitle">How can I help you today?</div>
@@ -1876,7 +1520,6 @@ function renderChat() {
   chat.messages.forEach((m, idx) => {
     const row = document.createElement('div');
     row.className = 'msg-row ' + (m.role === 'user' ? 'user' : 'ai');
-    row.dataset.msgIdx = String(idx);
 
     if (m.attachments && m.attachments.length) {
       const wrap = document.createElement('div'); wrap.className = 'attachments';
@@ -1888,12 +1531,10 @@ function renderChat() {
     }
 
     if (m.role === 'user' && editingMsgIdx === idx && !isGenerating) {
-      const box = document.createElement('div');
-      box.className = 'msg-edit-box';
+      const box = document.createElement('div'); box.className = 'msg-edit-box';
       box.innerHTML = `<textarea id="editMsgTextarea"></textarea><div class="msg-edit-btns"><button type="button" class="settings-btn secondary" id="cancelEditMsgBtn" style="padding:6px 12px;font-size:12px;">Cancel</button><button type="button" class="settings-btn" id="saveResendMsgBtn" style="padding:6px 12px;font-size:12px;">Save &amp; Resend</button></div>`;
       row.appendChild(box);
-      const ta = box.querySelector('#editMsgTextarea');
-      ta.value = m.content || '';
+      const ta = box.querySelector('#editMsgTextarea'); ta.value = m.content || '';
       box.querySelector('#cancelEditMsgBtn').addEventListener('click', () => { editingMsgIdx = null; renderChat(); });
       box.querySelector('#saveResendMsgBtn').addEventListener('click', () => editAndResendMessage(idx, ta.value));
       chatEl.appendChild(row);
@@ -1904,94 +1545,61 @@ function renderChat() {
     const bubble = document.createElement('div');
     bubble.className = 'msg' + (m.pending ? ' pending' : '');
     if (idx === chat.messages.length - 1 && m.role === 'assistant') bubble.id = 'liveAssistantBubble';
-    const html = m.role === 'user'
-      ? escapeHtml(m.content)
-      : (m.pending && !m.streaming ? escapeHtml(m.content) : formatMessage(m.content)) + renderSourcesHtml(m.sources);
-    bubble.innerHTML = html;
+    bubble.innerHTML = m.role === 'user' ? escapeHtml(m.content) : (m.pending && !m.streaming ? escapeHtml(m.content) : formatMessage(m.content)) + renderSourcesHtml(m.sources);
     row.appendChild(bubble);
 
     if (!m.pending) {
-      const actions = document.createElement('div');
-      actions.className = 'msg-actions';
-
-      const copyBtn = document.createElement('button');
-      copyBtn.type = 'button'; copyBtn.className = 'msg-act-btn'; copyBtn.textContent = 'Copy';
+      const actions = document.createElement('div'); actions.className = 'msg-actions';
+      const copyBtn = document.createElement('button'); copyBtn.type = 'button'; copyBtn.className = 'msg-act-btn'; copyBtn.textContent = 'Copy';
       copyBtn.addEventListener('click', () => copyMessageContent(m.content, copyBtn));
       actions.appendChild(copyBtn);
 
       if (m.role === 'user') {
-        const editBtn = document.createElement('button');
-        editBtn.type = 'button'; editBtn.className = 'msg-act-btn'; editBtn.textContent = 'Edit';
-        editBtn.disabled = isGenerating;
+        const editBtn = document.createElement('button'); editBtn.type = 'button'; editBtn.className = 'msg-act-btn'; editBtn.textContent = 'Edit'; editBtn.disabled = isGenerating;
         editBtn.addEventListener('click', () => { editingMsgIdx = idx; renderChat(); });
         actions.appendChild(editBtn);
       }
-
       if (m.role === 'assistant' && idx === chat.messages.length - 1) {
-        const regenBtn = document.createElement('button');
-        regenBtn.type = 'button'; regenBtn.className = 'msg-act-btn'; regenBtn.textContent = 'Regenerate';
-        regenBtn.disabled = isGenerating || !connected;
+        const regenBtn = document.createElement('button'); regenBtn.type = 'button'; regenBtn.className = 'msg-act-btn'; regenBtn.textContent = 'Regenerate'; regenBtn.disabled = isGenerating || !connected;
         regenBtn.addEventListener('click', () => regenerateLastAnswer());
         actions.appendChild(regenBtn);
       }
-
-      const delBtn = document.createElement('button');
-      delBtn.type = 'button'; delBtn.className = 'msg-act-btn del'; delBtn.textContent = 'Delete';
-      delBtn.disabled = isGenerating;
+      const delBtn = document.createElement('button'); delBtn.type = 'button'; delBtn.className = 'msg-act-btn del'; delBtn.textContent = 'Delete'; delBtn.disabled = isGenerating;
       delBtn.addEventListener('click', () => deleteMessageAt(idx));
       actions.appendChild(delBtn);
-
       row.appendChild(actions);
     }
-
     chatEl.appendChild(row);
   });
-
   chatEl.scrollTop = chatEl.scrollHeight;
 }
 
 function copyMessageContent(text, btnEl) {
   navigator.clipboard.writeText(markdownToPlain(text)).then(() => {
-    const prev = btnEl.textContent;
-    btnEl.textContent = 'Copied';
-    setTimeout(() => { btnEl.textContent = prev; }, 1600);
+    const prev = btnEl.textContent; btnEl.textContent = 'Copied'; setTimeout(() => { btnEl.textContent = prev; }, 1600);
   }).catch(() => showToast('Could not access clipboard.', 'error'));
 }
 
 function deleteMessageAt(idx) {
-  const chat = getActiveChat();
-  if (!chat || isGenerating) return;
-  chat.messages.splice(idx, 1);
-  editingMsgIdx = null;
-  saveChats();
-  renderChat();
+  const chat = getActiveChat(); if (!chat || isGenerating) return;
+  chat.messages.splice(idx, 1); editingMsgIdx = null; saveChats(); renderChat();
 }
 
 async function editAndResendMessage(idx, newText) {
-  const chat = getActiveChat();
-  if (!chat || isGenerating) return;
+  const chat = getActiveChat(); if (!chat || isGenerating) return;
   const trimmed = (newText || '').trim();
-  if (!trimmed && !(chat.messages[idx].attachments && chat.messages[idx].attachments.length)) {
-    showToast('Message cannot be empty.', 'warn');
-    return;
-  }
-  chat.messages[idx].content = trimmed;
-  chat.messages = chat.messages.slice(0, idx + 1);
-  editingMsgIdx = null;
-  saveChats();
-  renderChat();
+  if (!trimmed && !(chat.messages[idx].attachments && chat.messages[idx].attachments.length)) { showToast('Message cannot be empty.', 'warn'); return; }
+  chat.messages[idx].content = trimmed; chat.messages = chat.messages.slice(0, idx + 1);
+  editingMsgIdx = null; saveChats(); renderChat();
   await generateAssistantReply(chat);
 }
 
 async function regenerateLastAnswer() {
-  const chat = getActiveChat();
-  if (!chat || isGenerating || !connected) return;
-  const last = chat.messages[chat.messages.length - 1];
-  if (!last || last.role !== 'assistant') return;
+  const chat = getActiveChat(); if (!chat || isGenerating || !connected) return;
+  const last = chat.messages[chat.messages.length - 1]; if (!last || last.role !== 'assistant') return;
   chat.messages.pop();
   if (!chat.messages.length) { saveChats(); renderChat(); return; }
-  saveChats();
-  renderChat();
+  saveChats(); renderChat();
   await generateAssistantReply(chat);
 }
 
@@ -2014,50 +1622,18 @@ function renderPendingAttachments() {
 function isUserSuspended() { return !!(signedInProfile && signedInProfile.suspended_until && new Date(signedInProfile.suspended_until) > new Date()); }
 
 function updateSendStopButton() {
-  const sendBtn = document.getElementById('sendBtn');
-  if (!sendBtn) return;
-  if (isGenerating) {
-    sendBtn.textContent = '■';
-    sendBtn.classList.add('stopping');
-    sendBtn.title = 'Stop generating';
-    sendBtn.disabled = false;
-  } else {
-    sendBtn.textContent = '↑';
-    sendBtn.classList.remove('stopping');
-    sendBtn.title = 'Send';
-    sendBtn.disabled = !connected || isUserSuspended();
-  }
+  const sendBtn = document.getElementById('sendBtn'); if (!sendBtn) return;
+  if (isGenerating) { sendBtn.textContent = '■'; sendBtn.classList.add('stopping'); sendBtn.title = 'Stop generating'; sendBtn.disabled = false; }
+  else { sendBtn.textContent = '↑'; sendBtn.classList.remove('stopping'); sendBtn.title = 'Send'; sendBtn.disabled = !connected || isUserSuspended(); }
 }
-
-function stopGeneration() {
-  if (activeAbortController) {
-    try { activeAbortController.abort(); } catch (e) {}
-  }
-}
+function stopGeneration() { if (activeAbortController) { try { activeAbortController.abort(); } catch (e) {} } }
 
 function updateConnectionUIState() {
   const overlayPrompt = document.getElementById('inputOverlayPrompt'), input = document.getElementById('userInput');
   const pickerLabel = document.getElementById('modelPickerLabel'), pickerSub = document.getElementById('modelPickerSub');
-  if (isUserSuspended()) {
-    overlayPrompt.classList.add('hidden');
-    input.disabled = true;
-    input.placeholder = `Chat suspended until ${new Date(signedInProfile.suspended_until).toLocaleString()}`;
-    updateSendStopButton();
-    return;
-  }
-  if (connected) {
-    overlayPrompt.classList.add('hidden');
-    input.disabled = false;
-    input.placeholder = 'Send a Message';
-    pickerLabel.textContent = connSettings.modelName || 'Connected';
-    pickerSub.textContent = 'Connected · ' + connSettings.apiType;
-  } else {
-    overlayPrompt.classList.remove('hidden');
-    input.disabled = true;
-    input.placeholder = '';
-    pickerLabel.textContent = 'Select a model';
-    pickerSub.textContent = 'Click to connect';
-  }
+  if (isUserSuspended()) { overlayPrompt.classList.add('hidden'); input.disabled = true; input.placeholder = `Chat suspended until ${new Date(signedInProfile.suspended_until).toLocaleString()}`; updateSendStopButton(); return; }
+  if (connected) { overlayPrompt.classList.add('hidden'); input.disabled = false; input.placeholder = 'Send a Message'; pickerLabel.textContent = connSettings.modelName || 'Connected'; pickerSub.textContent = 'Connected · ' + connSettings.apiType; }
+  else { overlayPrompt.classList.remove('hidden'); input.disabled = true; input.placeholder = ''; pickerLabel.textContent = 'Select a model'; pickerSub.textContent = 'Click to connect'; }
   updateSendStopButton();
 }
 
@@ -2111,88 +1687,35 @@ function renderSettingsPanel() {
 function renderHomePanel() {
   const mods = availableModules.length ? availableModules.map(m => `<div class="module-chip"><span>${escapeHtml(m)}</span><span class="mod-tag">${m === connSettings.modelName ? 'Active' : 'Pulled'}</span></div>`).join('') : '<div style="color:var(--muted); font-size:12.5px;">No models detected.</div>';
   const activeModelDisplay = connected ? (escapeHtml(connSettings.modelName || 'N/A')) : 'N/A';
-  const syncStamp = lastCloudUpdatedAt ? new Date(lastCloudUpdatedAt).toLocaleTimeString() : 'Not synced yet';
-  settingsContent.innerHTML = `
-    <h2>Home</h2>
-    <div class="info-line"><span class="label">Version</span><span>${APP_VERSION}</span></div>
-    <div class="info-line"><span class="label">Account</span><span>${escapeHtml(signedInProfile?.username || '')}</span></div>
-    <div class="info-line"><span class="label">Account Sync</span><span style="display:flex;align-items:center;gap:8px;"><span>${escapeHtml(syncStamp)}</span><button type="button" class="modules-toggle-btn" id="syncNowBtn">Sync Now</button></span></div>
-    <div class="info-line"><span class="label">Active Model</span><span>${activeModelDisplay}</span></div>
-    <div class="info-line"><span class="label">Context Window</span><span>${NUM_CTX} tokens</span></div>
-    <div class="info-line"><span class="label">Modules</span><button type="button" class="modules-toggle-btn" id="toggleModulesBtn">${availableModules.length} available ▾</button></div>
-    <div id="modulesDrawer">${mods}</div>
-    <div class="info-line"><span class="label">Saved Chats</span><span>${chats.length}</span></div>`;
+  settingsContent.innerHTML = `<h2>Home</h2><div class="info-line"><span class="label">Version</span><span>${APP_VERSION}</span></div><div class="info-line"><span class="label">Account</span><span>${escapeHtml(signedInProfile?.username || '')}</span></div><div class="info-line"><span class="label">Active Model</span><span>${activeModelDisplay}</span></div><div class="info-line"><span class="label">Context Window</span><span>${NUM_CTX} tokens</span></div><div class="info-line"><span class="label">Modules</span><button type="button" class="modules-toggle-btn" id="toggleModulesBtn">${availableModules.length} available ▾</button></div><div id="modulesDrawer">${mods}</div><div class="info-line"><span class="label">Saved Chats</span><span>${chats.length}</span></div>`;
   document.getElementById('toggleModulesBtn').addEventListener('click', () => document.getElementById('modulesDrawer').classList.toggle('open'));
-  document.getElementById('syncNowBtn').addEventListener('click', async () => {
-    const btn = document.getElementById('syncNowBtn');
-    btn.textContent = 'Syncing...';
-    await loadCloudUserData(currentUserId, true);
-    await flushCloudSync();
-    renderHomePanel();
-    showToast('Account synced');
-  });
 }
 
 function renderChatSettingsPanel() {
-  const chat = getActiveChat();
-  const preset = getModelSamplingPreset(connSettings.modelName, !!webSearchSettings.think);
+  const chat = getActiveChat(), preset = getModelSamplingPreset(connSettings.modelName, !!webSearchSettings.think);
   if (!chat) {
-    settingsContent.innerHTML = `
-      <h2>Chat Settings</h2>
-      <div class="cs-card">
-        <div class="cs-meta-row">
-          <span class="cs-meta-label">Default Preset (${escapeHtml(preset.label)})</span>
-          <span class="cs-preset-pill">temp ${preset.temperature} · top_p ${preset.top_p} · top_k ${preset.top_k}</span>
-        </div>
-      </div>
-      <p style="color:var(--muted);font-size:13px;margin:0;">Start or select a chat to customize its instructions or sampling overrides.</p>`;
+    settingsContent.innerHTML = `<h2>Chat Settings</h2><div class="cs-card"><div class="cs-meta-row"><span class="cs-meta-label">Default Preset (${escapeHtml(preset.label)})</span><span class="cs-preset-pill">temp ${preset.temperature} · top_p ${preset.top_p} · top_k ${preset.top_k}</span></div></div><p style="color:var(--muted);font-size:13px;margin:0;">Start or select a chat to customize its instructions or sampling overrides.</p>`;
     return;
   }
   const ov = chat.samplingOverrides || {};
   settingsContent.innerHTML = `
     <h2>Chat Settings</h2>
     <div class="cs-card">
-      <div class="cs-meta-row">
-        <span class="cs-meta-label">Active Chat</span>
-        <strong style="font-weight:600;color:#fff;">${escapeHtml(chat.title)}${chat.mode === 'code' ? ' &lt;/&gt;' : ''}</strong>
-      </div>
-      <div class="cs-meta-row">
-        <span class="cs-meta-label">Preset · ${escapeHtml(preset.label)}</span>
-        <span class="cs-preset-pill">temp ${preset.temperature} · top_p ${preset.top_p} · top_k ${preset.top_k}</span>
-      </div>
+      <div class="cs-meta-row"><span class="cs-meta-label">Active Chat</span><strong style="font-weight:600;color:#fff;">${escapeHtml(chat.title)}${chat.mode === 'code' ? ' &lt;/&gt;' : ''}</strong></div>
+      <div class="cs-meta-row"><span class="cs-meta-label">Preset · ${escapeHtml(preset.label)}</span><span class="cs-preset-pill">temp ${preset.temperature} · top_p ${preset.top_p} · top_k ${preset.top_k}</span></div>
     </div>
-
     <div class="cs-card">
-      <div class="cs-section-head">
-        <span class="cs-section-title">Chat Instructions</span>
-        <span class="cs-section-hint">Applies to this chat only</span>
-      </div>
-      <div class="settings-row">
-        <textarea id="chatSysPromptInput" placeholder="Optional extra rules for this chat...">${escapeHtml(chat.systemPrompt || '')}</textarea>
-      </div>
+      <div class="cs-section-head"><span class="cs-section-title">Chat Instructions</span><span class="cs-section-hint">Applies to this chat only</span></div>
+      <div class="settings-row"><textarea id="chatSysPromptInput" placeholder="Optional extra rules for this chat...">${escapeHtml(chat.systemPrompt || '')}</textarea></div>
     </div>
-
     <div class="cs-card">
-      <div class="cs-section-head">
-        <span class="cs-section-title">Sampling Overrides</span>
-        <span class="cs-section-hint">Leave blank to use preset</span>
-      </div>
+      <div class="cs-section-head"><span class="cs-section-title">Sampling Overrides</span><span class="cs-section-hint">Leave blank to use preset</span></div>
       <div class="settings-grid-3">
-        <div class="settings-row">
-          <label for="chatTempInput">Temperature</label>
-          <input type="number" id="chatTempInput" step="0.05" min="0" max="2" autocomplete="off" data-bwignore="true" data-1p-ignore="true" placeholder="${preset.temperature}" value="${ov.temperature ?? ''}">
-        </div>
-        <div class="settings-row">
-          <label for="chatTopPInput">Top P</label>
-          <input type="number" id="chatTopPInput" step="0.05" min="0" max="1" autocomplete="off" data-bwignore="true" data-1p-ignore="true" placeholder="${preset.top_p}" value="${ov.top_p ?? ''}">
-        </div>
-        <div class="settings-row">
-          <label for="chatTopKInput">Top K</label>
-          <input type="number" id="chatTopKInput" step="1" min="1" max="200" autocomplete="off" data-bwignore="true" data-1p-ignore="true" placeholder="${preset.top_k}" value="${ov.top_k ?? ''}">
-        </div>
+        <div class="settings-row"><label for="chatTempInput">Temperature</label><input type="number" id="chatTempInput" step="0.05" min="0" max="2" autocomplete="off" data-bwignore="true" data-1p-ignore="true" placeholder="${preset.temperature}" value="${ov.temperature ?? ''}"></div>
+        <div class="settings-row"><label for="chatTopPInput">Top P</label><input type="number" id="chatTopPInput" step="0.05" min="0" max="1" autocomplete="off" data-bwignore="true" data-1p-ignore="true" placeholder="${preset.top_p}" value="${ov.top_p ?? ''}"></div>
+        <div class="settings-row"><label for="chatTopKInput">Top K</label><input type="number" id="chatTopKInput" step="1" min="1" max="200" autocomplete="off" data-bwignore="true" data-1p-ignore="true" placeholder="${preset.top_k}" value="${ov.top_k ?? ''}"></div>
       </div>
     </div>
-
     <div class="cs-actions">
       <button class="settings-btn" id="saveChatSettingsBtn">Save</button>
       <button class="settings-btn secondary" id="resetChatSamplingBtn">Reset to Preset</button>
@@ -2200,12 +1723,7 @@ function renderChatSettingsPanel() {
     </div>
     <div id="chatSettingsStatus" style="margin-top:10px; font-size:12px; color:var(--success);"></div>`;
 
-  const parseOptNum = (id, isInt = false) => {
-    const raw = document.getElementById(id).value.trim();
-    if (!raw) return undefined;
-    const n = isInt ? parseInt(raw, 10) : parseFloat(raw);
-    return isNaN(n) ? undefined : n;
-  };
+  const parseOptNum = (id, isInt = false) => { const raw = document.getElementById(id).value.trim(); if (!raw) return undefined; const n = isInt ? parseInt(raw, 10) : parseFloat(raw); return isNaN(n) ? undefined : n; };
   document.getElementById('saveChatSettingsBtn').addEventListener('click', () => {
     chat.systemPrompt = document.getElementById('chatSysPromptInput').value.trim();
     chat.samplingOverrides = {};
@@ -2213,20 +1731,10 @@ function renderChatSettingsPanel() {
     if (t !== undefined) chat.samplingOverrides.temperature = t;
     if (p !== undefined) chat.samplingOverrides.top_p = p;
     if (k !== undefined) chat.samplingOverrides.top_k = k;
-    saveChats();
-    document.getElementById('chatSettingsStatus').textContent = 'Chat settings saved.';
+    saveChats(); document.getElementById('chatSettingsStatus').textContent = 'Chat settings saved.';
   });
-  document.getElementById('resetChatSamplingBtn').addEventListener('click', () => {
-    chat.samplingOverrides = {};
-    saveChats();
-    renderChatSettingsPanel();
-    document.getElementById('chatSettingsStatus').textContent = 'Reset to automatic model preset.';
-  });
-  document.getElementById('clearChatMsgsBtn').addEventListener('click', () => {
-    if (confirm('Clear all messages in "' + chat.title + '"?')) {
-      chat.messages = []; editingMsgIdx = null; saveChats(); renderChat(); settingsOverlay.classList.remove('open');
-    }
-  });
+  document.getElementById('resetChatSamplingBtn').addEventListener('click', () => { chat.samplingOverrides = {}; saveChats(); renderChatSettingsPanel(); document.getElementById('chatSettingsStatus').textContent = 'Reset to automatic model preset.'; });
+  document.getElementById('clearChatMsgsBtn').addEventListener('click', () => { if (confirm('Clear all messages in "' + chat.title + '"?')) { chat.messages = []; editingMsgIdx = null; saveChats(); renderChat(); settingsOverlay.classList.remove('open'); } });
 }
 
 function renderAccountPanel() {
@@ -2263,11 +1771,8 @@ function renderAccountPanel() {
   document.getElementById('uploadPfpBtn').addEventListener('click', () => document.getElementById('pfpFileInput').click());
   document.getElementById('pfpFileInput').addEventListener('change', async (e) => {
     const file = e.target.files[0]; if (!file) return;
-    const rawUrl = await readFileAsDataURL(file);
-    const compressed = await compressImageDataUrl(rawUrl, 200, 0.82);
-    savePfp(currentUserId, compressed);
-    updateUserAvatars();
-    renderAccountPanel();
+    savePfp(currentUserId, await compressImageDataUrl(await readFileAsDataURL(file), 200, 0.82));
+    updateUserAvatars(); renderAccountPanel();
   });
   const remPfp = document.getElementById('removePfpBtn');
   if (remPfp) remPfp.addEventListener('click', () => { savePfp(currentUserId, null); updateUserAvatars(); renderAccountPanel(); });
@@ -2303,20 +1808,12 @@ function renderAccountPanel() {
 }
 
 async function renderLocationsPanel() {
-  settingsContent.innerHTML = '<h2>Login Locations</h2><p style="color:var(--muted); font-size:13px;">Loading active devices across your account...</p>';
+  settingsContent.innerHTML = '<h2>Login Locations</h2><p style="color:var(--muted); font-size:13px;">Loading active devices...</p>';
   const currentKey = getSessionKey(currentUserId);
   const { data, error } = await dbWithAuthRetry(() =>
-    supabaseClient.from('login_sessions')
-      .select('session_key, device_id, device, location, ip, timezone, last_active')
-      .eq('user_id', currentUserId)
-      .eq('revoked', 'false')
-      .order('last_active', { ascending: false })
+    supabaseClient.from('login_sessions').select('session_key, device_id, device, location, ip, timezone, last_active').eq('user_id', currentUserId).eq('revoked', 'false').order('last_active', { ascending: false })
   );
-
-  if (error) {
-    settingsContent.innerHTML = `<h2>Login Locations</h2><p style="color:var(--danger); font-size:13px;">Could not load login locations: ${escapeHtml(error.message)}</p>`;
-    return;
-  }
+  if (error) { settingsContent.innerHTML = `<h2>Login Locations</h2><p style="color:var(--danger); font-size:13px;">Could not load login locations: ${escapeHtml(error.message)}</p>`; return; }
 
   const list = data || [];
   const cards = list.length ? list.map(loc => {
@@ -2333,7 +1830,7 @@ async function renderLocationsPanel() {
 
   settingsContent.innerHTML = `
     <h2>Login Locations</h2>
-    <p style="color:var(--muted); font-size:13px; margin-bottom:16px;">All active devices signed into <strong>${escapeHtml(signedInProfile?.username || 'your account')}</strong> (${list.length} active).</p>
+    <p style="color:var(--muted); font-size:13px; margin-bottom:16px;">Active devices signed into <strong>${escapeHtml(signedInProfile?.username || 'your account')}</strong> (${list.length} active).</p>
     ${cards}
     <div style="margin-top:16px; display:flex; gap:8px; flex-wrap:wrap;">
       <button class="settings-btn secondary" id="refreshLocBtn">Refresh List</button>
@@ -2342,22 +1839,15 @@ async function renderLocationsPanel() {
 
   settingsContent.querySelectorAll('[data-revoke-session]').forEach(btn => btn.addEventListener('click', async () => {
     const key = btn.dataset.revokeSession;
-    const { error: revErr } = await dbWithAuthRetry(() =>
-      supabaseClient.from('login_sessions').update({ revoked: true }).eq('session_key', key)
+    const { data: updated, error: revErr } = await dbWithAuthRetry(() =>
+      supabaseClient.from('login_sessions').update({ revoked: true }).eq('session_key', key).select('session_key')
     );
-    if (revErr) { showToast('Failed to sign out device: ' + revErr.message, 'error'); return; }
+    if (revErr || !updated || !updated.length) { showToast('Failed to sign out device: ' + (revErr?.message || 'Session not found'), 'error'); return; }
     showToast('Device signed out');
     renderLocationsPanel();
   }));
-
-  document.getElementById('refreshLocBtn').addEventListener('click', async () => {
-    await registerOrUpdateLoginSession(currentUserId, false);
-    renderLocationsPanel();
-  });
-
-  document.getElementById('clearOtherLocBtn').addEventListener('click', () => {
-    if (confirm('Sign out ALL devices on this account?')) handleSignOut(true);
-  });
+  document.getElementById('refreshLocBtn').addEventListener('click', async () => { await registerOrUpdateLoginSession(currentUserId, false); renderLocationsPanel(); });
+  document.getElementById('clearOtherLocBtn').addEventListener('click', () => { if (confirm('Sign out ALL devices on this account?')) handleSignOut(true); });
 }
 
 function renderTrainerPanel() {
@@ -2375,30 +1865,14 @@ function renderConnectionPanel() {
     <div class="settings-row"><label>API Type</label><select id="connApiType"><option value="ollama" ${connSettings.apiType === 'ollama' ? 'selected' : ''}>Ollama</option><option value="openai" ${connSettings.apiType === 'openai' ? 'selected' : ''}>LM Studio / OpenAI-compatible</option></select></div>
     <div class="settings-row"><label>Model Preset</label><select id="connModelSelect">${allOptions.map(m => `<option value="${escapeHtml(m)}" ${connSettings.modelName === m ? 'selected' : ''}>${escapeHtml(m)}</option>`).join('')}<option value="__custom__" ${isCustom ? 'selected' : ''}>Custom model...</option></select></div>
     <div class="settings-row" id="customModelRow" style="display:${isCustom ? 'block' : 'none'};"><label>Custom Model Name</label><input id="connModelName" value="${escapeHtml(connSettings.modelName)}"></div>
-    <div style="display:flex; gap:8px; flex-wrap:wrap;">
-      <button class="settings-btn" id="connConnectBtn">Connect</button>
-      <button class="settings-btn secondary" id="connSaveBtn">Save</button>
-    </div>
+    <div style="display:flex; gap:8px; flex-wrap:wrap;"><button class="settings-btn" id="connConnectBtn">Connect</button><button class="settings-btn secondary" id="connSaveBtn">Save</button></div>
     <div id="connStatusModal" style="margin-top:10px; font-size:12.5px; color:${connected ? 'var(--success)' : 'var(--muted)'};">${connected ? 'connected' : 'not connected'}</div>`;
 
   const ms = document.getElementById('connModelSelect'), cr = document.getElementById('customModelRow'), ci = document.getElementById('connModelName'), st = document.getElementById('connStatusModal');
-  const syncFromInputs = () => {
-    connSettings.baseUrl = document.getElementById('connBaseUrl').value.trim();
-    connSettings.apiType = document.getElementById('connApiType').value;
-    connSettings.modelName = ms.value === '__custom__' ? ci.value.trim() : ms.value;
-  };
-  ms.addEventListener('change', () => {
-    if (ms.value === '__custom__') { cr.style.display = 'block'; ci.focus(); }
-    else { cr.style.display = 'none'; ci.value = ms.value; connSettings.modelName = ms.value; updateConnectionUIState(); }
-  });
-  document.getElementById('connSaveBtn').addEventListener('click', () => {
-    syncFromInputs(); saveConnSettings(); updateConnectionUIState();
-    st.textContent = 'Connection settings saved & synced to account.'; st.style.color = 'var(--success)';
-  });
-  document.getElementById('connConnectBtn').addEventListener('click', async () => {
-    syncFromInputs();
-    if (await testConnection(st)) setTimeout(() => settingsOverlay.classList.remove('open'), 350);
-  });
+  const syncFromInputs = () => { connSettings.baseUrl = document.getElementById('connBaseUrl').value.trim(); connSettings.apiType = document.getElementById('connApiType').value; connSettings.modelName = ms.value === '__custom__' ? ci.value.trim() : ms.value; };
+  ms.addEventListener('change', () => { if (ms.value === '__custom__') { cr.style.display = 'block'; ci.focus(); } else { cr.style.display = 'none'; ci.value = ms.value; connSettings.modelName = ms.value; updateConnectionUIState(); } });
+  document.getElementById('connSaveBtn').addEventListener('click', () => { syncFromInputs(); saveConnSettings(); updateConnectionUIState(); st.textContent = 'Connection settings saved.'; st.style.color = 'var(--success)'; });
+  document.getElementById('connConnectBtn').addEventListener('click', async () => { syncFromInputs(); if (await testConnection(st)) setTimeout(() => settingsOverlay.classList.remove('open'), 350); });
 }
 
 async function searxSearch(query, signal) {
@@ -2411,26 +1885,16 @@ async function searxSearch(query, signal) {
 }
 
 async function runWebSearch(query, maxResults = 4, signal) {
-  if (webSearchSettings.provider === 'searxng') {
-    return (await searxSearch(query, signal)).slice(0, maxResults);
-  }
+  if (webSearchSettings.provider === 'searxng') return (await searxSearch(query, signal)).slice(0, maxResults);
   if (webSearchSettings.provider === 'brave') {
     if (!webSearchSettings.braveApiKey) throw new Error('No Brave API key set.');
-    const res = await fetch(`https://api.search.brave.com/res/v1/web/search?q=${encodeURIComponent(query)}&count=${maxResults}`, {
-      headers: { Accept: 'application/json', 'X-Subscription-Token': webSearchSettings.braveApiKey },
-      signal
-    });
+    const res = await fetch(`https://api.search.brave.com/res/v1/web/search?q=${encodeURIComponent(query)}&count=${maxResults}`, { headers: { Accept: 'application/json', 'X-Subscription-Token': webSearchSettings.braveApiKey }, signal });
     if (!res.ok) throw new Error('Brave search error ' + res.status);
     const data = await res.json();
     return ((data.web && data.web.results) || []).map(r => ({ title: r.title || 'Untitled', url: r.url || '', content: r.description || '' }));
   }
   if (!webSearchSettings.tavilyApiKey) throw new Error('No Tavily API key set.');
-  const res = await fetch('https://api.tavily.com/search', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + webSearchSettings.tavilyApiKey },
-    body: JSON.stringify({ query, max_results: maxResults, include_answer: false }),
-    signal
-  });
+  const res = await fetch('https://api.tavily.com/search', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + webSearchSettings.tavilyApiKey }, body: JSON.stringify({ query, max_results: maxResults, include_answer: false }), signal });
   if (!res.ok) throw new Error('Tavily search error ' + res.status);
   const data = await res.json();
   return (data.results || []).map(r => ({ title: r.title || 'Untitled', url: r.url || '', content: r.content || r.snippet || '' }));
@@ -2440,25 +1904,11 @@ function renderSearchPanel() {
   const p = webSearchSettings.provider || 'searxng';
   settingsContent.innerHTML = `
     <h2>Search</h2>
-    <div class="settings-row">
-      <label>Search Provider</label>
-      <select id="spProvider">
-        <option value="tavily" ${p === 'tavily' ? 'selected' : ''}>Tavily</option>
-        <option value="brave" ${p === 'brave' ? 'selected' : ''}>Brave Search</option>
-        <option value="searxng" ${p === 'searxng' ? 'selected' : ''}>SearXNG</option>
-      </select>
-    </div>
+    <div class="settings-row"><label>Search Provider</label><select id="spProvider"><option value="tavily" ${p === 'tavily' ? 'selected' : ''}>Tavily</option><option value="brave" ${p === 'brave' ? 'selected' : ''}>Brave Search</option><option value="searxng" ${p === 'searxng' ? 'selected' : ''}>SearXNG</option></select></div>
     <div class="settings-row" id="spRowTv" style="display:${p === 'tavily' ? 'block' : 'none'};"><label>Tavily API Key</label><input id="spTavily" placeholder="tvly-..." value="${escapeHtml(webSearchSettings.tavilyApiKey)}"></div>
     <div class="settings-row" id="spRowBr" style="display:${p === 'brave' ? 'block' : 'none'};"><label>Brave Search API Key</label><input id="spBrave" placeholder="BSA..." value="${escapeHtml(webSearchSettings.braveApiKey)}"></div>
-    <div class="settings-row" id="spRowSx" style="display:${p === 'searxng' ? 'block' : 'none'};">
-      <label>Tunnel Address</label>
-      <input id="spTunnel" placeholder="https://random-words.trycloudflare.com" value="${escapeHtml(webSearchSettings.tunnelUrl || '')}">
-      <div style="font-size:12px;color:var(--muted);margin-top:6px;">Changes whenever Docker or your PC restarts. Paste the new one here.</div>
-    </div>
-    <div style="display:flex; gap:8px;">
-      <button class="settings-btn" id="spSave">Save</button>
-      <button class="settings-btn secondary" id="spTest">Test search</button>
-    </div>
+    <div class="settings-row" id="spRowSx" style="display:${p === 'searxng' ? 'block' : 'none'};"><label>Tunnel Address</label><input id="spTunnel" placeholder="https://random-words.trycloudflare.com" value="${escapeHtml(webSearchSettings.tunnelUrl || '')}"><div style="font-size:12px;color:var(--muted);margin-top:6px;">Changes whenever Docker or your PC restarts. Paste the new one here.</div></div>
+    <div style="display:flex; gap:8px;"><button class="settings-btn" id="spSave">Save</button><button class="settings-btn secondary" id="spTest">Test search</button></div>
     <div id="spStatus" style="margin-top:10px; font-size:12.5px; color:var(--muted);"></div>`;
 
   const sel = document.getElementById('spProvider'), st = document.getElementById('spStatus');
@@ -2467,9 +1917,7 @@ function renderSearchPanel() {
     document.getElementById('spRowBr').style.display = sel.value === 'brave' ? 'block' : 'none';
     document.getElementById('spRowSx').style.display = sel.value === 'searxng' ? 'block' : 'none';
   };
-  toggle();
-  sel.addEventListener('change', toggle);
-
+  toggle(); sel.addEventListener('change', toggle);
   const save = () => {
     webSearchSettings.provider = sel.value;
     webSearchSettings.tunnelUrl = normTunnel(document.getElementById('spTunnel').value) || document.getElementById('spTunnel').value.trim();
@@ -2477,13 +1925,11 @@ function renderSearchPanel() {
     webSearchSettings.braveApiKey = document.getElementById('spBrave').value.trim();
     saveSearchSettings();
   };
-  document.getElementById('spSave').addEventListener('click', () => { save(); st.style.color = 'var(--success)'; st.textContent = 'Saved & synced to account.'; });
+  document.getElementById('spSave').addEventListener('click', () => { save(); st.style.color = 'var(--success)'; st.textContent = 'Saved.'; });
   document.getElementById('spTest').addEventListener('click', async () => {
     save(); st.style.color = 'var(--muted)'; st.textContent = 'Testing...';
-    try {
-      const res = await runWebSearch('test', 3);
-      st.style.color = 'var(--success)'; st.textContent = 'Working. Got ' + res.length + ' results.';
-    } catch (e) { st.style.color = 'var(--danger)'; st.textContent = 'Failed: ' + e.message; }
+    try { const res = await runWebSearch('test', 3); st.style.color = 'var(--success)'; st.textContent = 'Working. Got ' + res.length + ' results.'; }
+    catch (e) { st.style.color = 'var(--danger)'; st.textContent = 'Failed: ' + e.message; }
   });
 }
 
@@ -2499,14 +1945,7 @@ async function renderAdminPanel() {
   const invHtml = invRes.error
     ? `<div style="font-size:12px; color:var(--danger);">${escapeHtml(invRes.error.message)}</div>`
     : (inviteCodes.length
-        ? inviteCodes.map(ic => `
-            <div class="inv-row">
-              <div style="display:flex; align-items:center; gap:8px; min-width:0;">
-                <code style="font-weight:600; letter-spacing:0.5px;">${escapeHtml(ic.code)}</code>
-                <span class="inv-badge ${ic.used_by ? 'inv-used' : 'inv-unused'}">${ic.used_by ? 'Used' : 'Unused'}</span>
-              </div>
-              <button class="settings-btn secondary" style="padding:4px 9px; font-size:11.5px; color:var(--danger);" data-del-invite="${escapeHtml(ic.code)}">Delete</button>
-            </div>`).join('')
+        ? inviteCodes.map(ic => `<div class="inv-row"><div style="display:flex; align-items:center; gap:8px; min-width:0;"><code style="font-weight:600; letter-spacing:0.5px;">${escapeHtml(ic.code)}</code><span class="inv-badge ${ic.used_by ? 'inv-used' : 'inv-unused'}">${ic.used_by ? 'Used' : 'Unused'}</span></div><button class="settings-btn secondary" style="padding:4px 9px; font-size:11.5px; color:var(--danger);" data-del-invite="${escapeHtml(ic.code)}">Delete</button></div>`).join('')
         : '<div style="font-size:12.5px; color:var(--muted);">No invite codes generated yet.</div>');
 
   settingsContent.innerHTML = `
@@ -2516,28 +1955,14 @@ async function renderAdminPanel() {
       <div class="admin-metric-card"><div class="metric-val">${adminCount}</div><div class="metric-lbl">Admins</div></div>
       <div class="admin-metric-card"><div class="metric-val">${suspendedCount}</div><div class="metric-lbl">Suspended</div></div>
     </div>
-    <div style="display:flex; justify-content:space-between; align-items:center; margin:16px 0 8px;">
-      <h3 style="font-size:14px; margin:0;">Invite Codes</h3>
-      <button class="settings-btn" style="padding:6px 12px; font-size:12px;" id="genInviteCodeBtn">+ Generate Code</button>
-    </div>
+    <div style="display:flex; justify-content:space-between; align-items:center; margin:16px 0 8px;"><h3 style="font-size:14px; margin:0;">Invite Codes</h3><button class="settings-btn" style="padding:6px 12px; font-size:12px;" id="genInviteCodeBtn">+ Generate Code</button></div>
     <div id="inviteAdminStatus" style="font-size:12px; color:var(--muted); margin-bottom:6px;"></div>
     <div style="margin-bottom:18px;">${invHtml}</div>
     <h3 style="font-size:14px; margin:14px 0 6px;">Users</h3>
     <div id="adminUserStatus" style="font-size:12px; color:var(--muted); margin-bottom:8px;"></div>
     ${data.map(u => {
-      const isSusp = u.suspended_until && new Date(u.suspended_until) > new Date();
-      const isSelf = u.id === currentUserId;
-      return `
-      <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; padding:10px 0; border-top:1px solid var(--surface-border);">
-        <div style="min-width:0;">
-          <strong>${escapeHtml(u.username)}</strong> <span style="color:var(--muted); font-size:12px;">(${escapeHtml(u.role)})</span>
-          ${isSusp ? '<div style="font-size:11px; color:var(--danger);">Suspended</div>' : ''}
-        </div>
-        <div style="display:flex; gap:6px; flex-shrink:0;">
-          <button class="settings-btn secondary" style="padding:5px 10px; font-size:12px;" data-role-user="${u.id}" data-next-role="${u.role === 'admin' ? 'user' : 'admin'}" ${isSelf ? 'disabled' : ''}>${u.role === 'admin' ? 'Make user' : 'Make admin'}</button>
-          <button class="settings-btn secondary" style="padding:5px 10px; font-size:12px; color:var(--danger); border-color:rgba(239,68,68,0.35);" data-del-user="${u.id}" data-del-username="${escapeHtml(u.username)}" ${isSelf ? 'disabled' : ''}>Delete</button>
-        </div>
-      </div>`;
+      const isSusp = u.suspended_until && new Date(u.suspended_until) > new Date(), isSelf = u.id === currentUserId;
+      return `<div style="display:flex; justify-content:space-between; align-items:center; gap:10px; padding:10px 0; border-top:1px solid var(--surface-border);"><div style="min-width:0;"><strong>${escapeHtml(u.username)}</strong> <span style="color:var(--muted); font-size:12px;">(${escapeHtml(u.role)})</span>${isSusp ? '<div style="font-size:11px; color:var(--danger);">Suspended</div>' : ''}</div><div style="display:flex; gap:6px; flex-shrink:0;"><button class="settings-btn secondary" style="padding:5px 10px; font-size:12px;" data-role-user="${u.id}" data-next-role="${u.role === 'admin' ? 'user' : 'admin'}" ${isSelf ? 'disabled' : ''}>${u.role === 'admin' ? 'Make user' : 'Make admin'}</button><button class="settings-btn secondary" style="padding:5px 10px; font-size:12px; color:var(--danger); border-color:rgba(239,68,68,0.35);" data-del-user="${u.id}" data-del-username="${escapeHtml(u.username)}" ${isSelf ? 'disabled' : ''}>Delete</button></div></div>`;
     }).join('')}`;
 
   document.getElementById('genInviteCodeBtn').addEventListener('click', async () => {
@@ -2560,13 +1985,10 @@ async function renderAdminPanel() {
   settingsContent.querySelectorAll('[data-del-user]').forEach(btn => btn.addEventListener('click', async () => {
     const uname = btn.dataset.delUsername || 'this user';
     if (!confirm(`Permanently delete account "${uname}"? This cannot be undone.`)) return;
-    const st = document.getElementById('adminUserStatus');
-    st.style.color = 'var(--muted)';
-    st.textContent = `Deleting ${uname}...`;
+    const st = document.getElementById('adminUserStatus'); st.style.color = 'var(--muted)'; st.textContent = `Deleting ${uname}...`;
     const { error } = await dbWithAuthRetry(() => supabaseClient.rpc('admin_delete_user', { target_user_id: btn.dataset.delUser }));
     if (error) { st.style.color = 'var(--danger)'; st.textContent = error.message; return; }
-    showToast(`Deleted user "${uname}"`);
-    renderAdminPanel();
+    showToast(`Deleted user "${uname}"`); renderAdminPanel();
   }));
 }
 
@@ -2577,32 +1999,18 @@ async function rewriteSearchQuery(base, model, promptText, recentHistory, signal
   try {
     let raw = '';
     if (connSettings.apiType === 'ollama') {
-      const body = {
-        model,
-        messages: [{ role: 'system', content: sys }, { role: 'user', content: userPayload }],
-        stream: false,
-        think: false,
-        options: { temperature: 0.1, num_predict: 36, num_ctx: NUM_CTX }
-      };
+      const body = { model, messages: [{ role: 'system', content: sys }, { role: 'user', content: userPayload }], stream: false, think: false, options: { temperature: 0.1, num_predict: 36, num_ctx: NUM_CTX } };
       const post = b => fetch(base + '/api/chat', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(b), signal });
       let r = await post(body);
       if (!r.ok && r.status === 400) { delete body.think; r = await post(body); }
       if (r.ok) raw = (await r.json()).message?.content || '';
     } else {
-      const r = await fetch(base + '/v1/chat/completions', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ model, messages: [{ role: 'system', content: sys }, { role: 'user', content: userPayload }], temperature: 0.1, max_tokens: 36 }),
-        signal
-      });
+      const r = await fetch(base + '/v1/chat/completions', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ model, messages: [{ role: 'system', content: sys }, { role: 'user', content: userPayload }], temperature: 0.1, max_tokens: 36 }), signal });
       if (r.ok) raw = (await r.json()).choices?.[0]?.message?.content || '';
     }
     const cleaned = raw.replace(/<think>[\s\S]*?<\/think>/gi, '').replace(/["'\n\r]+/g, ' ').trim();
     return cleaned && cleaned.length <= 160 ? cleaned : promptText;
-  } catch (e) {
-    if (e.name === 'AbortError') throw e;
-    return promptText;
-  }
+  } catch (e) { if (e.name === 'AbortError') throw e; return promptText; }
 }
 
 async function fetchPageText(url, fallbackSnippet, signal) {
@@ -2611,67 +2019,34 @@ async function fetchPageText(url, fallbackSnippet, signal) {
     if (!r.ok) return (fallbackSnippet || '').slice(0, 3000);
     const txt = (await r.text()).trim();
     return txt ? txt.slice(0, 3000) : (fallbackSnippet || '').slice(0, 3000);
-  } catch (e) {
-    if (e.name === 'AbortError') throw e;
-    return (fallbackSnippet || '').slice(0, 3000);
-  }
+  } catch (e) { if (e.name === 'AbortError') throw e; return (fallbackSnippet || '').slice(0, 3000); }
 }
 
 async function streamOllamaChat(base, body, signal, onChunk) {
-  const post = b => fetch(base + '/api/chat', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(b),
-    signal
-  });
+  const post = b => fetch(base + '/api/chat', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(b), signal });
   let res = await post(body);
-  if (!res.ok && body.think === false) {
-    delete body.think;
-    res = await post(body);
-  }
+  if (!res.ok && body.think === false) { delete body.think; res = await post(body); }
   if (!res.ok) throw new Error('HTTP ' + res.status);
-  if (!res.body) {
-    const d = await res.json();
-    const txt = d.message?.content || '';
-    onChunk(txt, false);
-    return txt;
-  }
+  if (!res.body) { const txt = (await res.json()).message?.content || ''; onChunk(txt, false); return txt; }
 
-  const reader = res.body.getReader();
-  const decoder = new TextDecoder('utf-8');
+  const reader = res.body.getReader(), decoder = new TextDecoder('utf-8');
   let buffer = '', fullText = '';
-
   while (true) {
-    const { value, done } = await reader.read();
-    if (done) break;
+    const { value, done } = await reader.read(); if (done) break;
     buffer += decoder.decode(value, { stream: true });
-    const lines = buffer.split('\n');
-    buffer = lines.pop();
+    const lines = buffer.split('\n'); buffer = lines.pop();
     for (const line of lines) {
-      const trimmed = line.trim();
-      if (!trimmed) continue;
+      const trimmed = line.trim(); if (!trimmed) continue;
       try {
         const obj = JSON.parse(trimmed);
         if (obj.error) throw new Error(obj.error);
-        const delta = obj.message?.content || '';
-        const thinkingDelta = obj.message?.thinking || '';
-        if (delta) {
-          fullText += delta;
-          onChunk(fullText, false);
-        } else if (thinkingDelta && !fullText) {
-          onChunk('', true);
-        }
-      } catch (parseErr) {
-        if (parseErr.message && !/JSON/i.test(parseErr.message)) throw parseErr;
-      }
+        const delta = obj.message?.content || '', thinkingDelta = obj.message?.thinking || '';
+        if (delta) { fullText += delta; onChunk(fullText, false); }
+        else if (thinkingDelta && !fullText) onChunk('', true);
+      } catch (parseErr) { if (parseErr.message && !/JSON/i.test(parseErr.message)) throw parseErr; }
     }
   }
-  if (buffer.trim()) {
-    try {
-      const obj = JSON.parse(buffer.trim());
-      if (obj.message?.content) { fullText += obj.message.content; onChunk(fullText, false); }
-    } catch (e) {}
-  }
+  if (buffer.trim()) { try { const obj = JSON.parse(buffer.trim()); if (obj.message?.content) { fullText += obj.message.content; onChunk(fullText, false); } } catch (e) {} }
   return fullText;
 }
 
@@ -2685,19 +2060,16 @@ async function handleSend() {
   chat.messages.push({ role: 'user', content: promptText, attachments: [...pendingAttachments] });
   input.value = ''; input.style.height = 'auto';
   pendingAttachments = []; renderPendingAttachments();
-  editingMsgIdx = null;
-  currentView = 'chat';
+  editingMsgIdx = null; currentView = 'chat';
   saveChats(); renderSidebar(); renderChat();
   await generateAssistantReply(chat);
 }
 
 async function generateAssistantReply(chat) {
   if (!chat || !chat.messages.length) return;
-  const lastUserMsg = chat.messages[chat.messages.length - 1];
-  const promptText = (lastUserMsg && lastUserMsg.content) || '';
+  const lastUserMsg = chat.messages[chat.messages.length - 1], promptText = (lastUserMsg && lastUserMsg.content) || '';
 
-  isGenerating = true;
-  activeAbortController = new AbortController();
+  isGenerating = true; activeAbortController = new AbortController();
   const signal = activeAbortController.signal;
   updateSendStopButton();
 
@@ -2710,29 +2082,24 @@ async function generateAssistantReply(chat) {
   const sampling = getEffectiveSampling(chat, model, isThinkingMode);
 
   const pendingMsg = { role: 'assistant', content: hasImages ? 'Analyzing image...' : (doSearch ? 'Preparing search...' : 'Thinking...'), pending: true, streaming: false };
-  chat.messages.push(pendingMsg);
-  renderChat();
+  chat.messages.push(pendingMsg); renderChat();
 
   const chatEl = document.getElementById('chat');
   const setStatus = (t) => {
-    pendingMsg.content = t;
-    pendingMsg.streaming = false;
+    pendingMsg.content = t; pendingMsg.streaming = false;
     const bubble = document.getElementById('liveAssistantBubble');
     if (bubble) { bubble.classList.add('pending'); bubble.textContent = t; chatEl.scrollTop = chatEl.scrollHeight; }
   };
 
-  let usedSources = null, searchNote = '', finalUserContent = null, replyText = '';
-  let paintScheduled = false;
+  let usedSources = null, searchNote = '', finalUserContent = null, replyText = '', paintScheduled = false;
   const paintStream = (text, onlyThinking) => {
     if (onlyThinking) { setStatus('Thinking...'); return; }
-    pendingMsg.streaming = true;
-    pendingMsg.content = searchNote + text;
+    pendingMsg.streaming = true; pendingMsg.content = searchNote + text;
     if (paintScheduled) return;
     paintScheduled = true;
     requestAnimationFrame(() => {
       paintScheduled = false;
-      const bubble = document.getElementById('liveAssistantBubble');
-      if (!bubble) return;
+      const bubble = document.getElementById('liveAssistantBubble'); if (!bubble) return;
       bubble.classList.remove('pending');
       bubble.innerHTML = formatMessage(pendingMsg.content) + renderSourcesHtml(usedSources);
       chatEl.scrollTop = chatEl.scrollHeight;
@@ -2749,27 +2116,20 @@ async function generateAssistantReply(chat) {
       try {
         const query = await rewriteSearchQuery(base, model, promptText, recentBeforeCurrent, signal);
         setStatus('Searching: ' + query);
-        const results = await runWebSearch(query, 4, signal);
-        const top = (results || []).slice(0, 2);
+        const results = await runWebSearch(query, 4, signal), top = (results || []).slice(0, 2);
         if (!top.length) {
           searchNote = '⚠️ Web search returned no results.\n\n';
           systemPrompts.push('Web search returned no results. Tell the user you have no search results for this query. Never guess or invent names or facts.');
         } else {
           const pages = [];
           for (const item of top) {
-            let host = item.url;
-            try { host = new URL(item.url).hostname; } catch (e) {}
+            let host = item.url; try { host = new URL(item.url).hostname; } catch (e) {}
             setStatus('Reading: ' + host);
-            const text = await fetchPageText(item.url, item.content, signal);
-            pages.push({ title: item.title || host, url: item.url, text });
+            pages.push({ title: item.title || host, url: item.url, text: await fetchPageText(item.url, item.content, signal) });
           }
           usedSources = pages.map(p => ({ title: p.title, url: p.url }));
           const formatted = pages.map((p, i) => `[${i + 1}] ${p.title} (${p.url})\n${p.text}`).join('\n\n');
-          finalUserContent =
-            'Search results (current, fetched just now):\n' +
-            formatted +
-            '\n\nAnswer the question below using ONLY these results. They are newer than your training data and override anything you remember. If they contradict your memory, the results are correct. If they do not contain the answer, say so. Do not guess.\n\nQuestion: ' +
-            promptText;
+          finalUserContent = 'Search results (current, fetched just now):\n' + formatted + '\n\nAnswer the question below using ONLY these results. They are newer than your training data and override anything you remember. If they contradict your memory, the results are correct. If they do not contain the answer, say so. Do not guess.\n\nQuestion: ' + promptText;
         }
       } catch (e) {
         if (e.name === 'AbortError') throw e;
@@ -2780,40 +2140,21 @@ async function generateAssistantReply(chat) {
     }
 
     const systemText = systemPrompts.join('\n\n');
-    const nonPending = chat.messages.filter(m => !m.pending);
-    const historyToSend = buildTokenBudgetHistory(nonPending, systemText, finalUserContent, doSearch);
+    const historyToSend = buildTokenBudgetHistory(chat.messages.filter(m => !m.pending), systemText, finalUserContent, doSearch);
 
     if (connSettings.apiType === 'ollama') {
       const msgs = [{ role: 'system', content: systemText }];
       historyToSend.forEach((m, idx) => {
         let tc = (finalUserContent && idx === historyToSend.length - 1) ? finalUserContent : (m.content || '');
         const tfs = (m.attachments || []).filter(a => a.type === 'text');
-        if (tfs.length) {
-          tc += '\n\n' + tfs.map(f => `[Attached: ${f.name}]\n${(f.data || '').slice(0, MAX_TEXT_ATTACHMENT_CHARS)}`).join('\n\n');
-        }
-        const obj = { role: m.role, content: tc };
-        const imgs = (m.attachments || []).filter(a => a.type === 'image');
+        if (tfs.length) tc += '\n\n' + tfs.map(f => `[Attached: ${f.name}]\n${(f.data || '').slice(0, MAX_TEXT_ATTACHMENT_CHARS)}`).join('\n\n');
+        const obj = { role: m.role, content: tc }, imgs = (m.attachments || []).filter(a => a.type === 'image');
         if (imgs.length) obj.images = imgs.map(i => i.data.includes(',') ? i.data.split(',')[1] : i.data);
         msgs.push(obj);
       });
-
-      const body = {
-        model,
-        messages: msgs,
-        stream: true,
-        options: {
-          temperature: sampling.temperature,
-          top_p: sampling.top_p,
-          top_k: sampling.top_k,
-          num_ctx: NUM_CTX
-        }
-      };
+      const body = { model, messages: msgs, stream: true, options: { temperature: sampling.temperature, top_p: sampling.top_p, top_k: sampling.top_k, num_ctx: NUM_CTX } };
       if (!isThinkingMode) body.think = false;
-
-      replyText = await streamOllamaChat(base, body, signal, (txt, onlyThink) => {
-        replyText = txt;
-        paintStream(txt, onlyThink);
-      });
+      replyText = await streamOllamaChat(base, body, signal, (txt, onlyThink) => { replyText = txt; paintStream(txt, onlyThink); });
       if (!replyText) replyText = '(no response)';
     } else {
       const msgs = [{ role: 'system', content: systemText }];
@@ -2823,38 +2164,18 @@ async function generateAssistantReply(chat) {
         if (tfs.length) tc += '\n\n' + tfs.map(f => `[Attached: ${f.name}]\n${(f.data || '').slice(0, MAX_TEXT_ATTACHMENT_CHARS)}`).join('\n\n');
         msgs.push({ role: m.role, content: tc });
       });
-      const r = await fetch(base + '/v1/chat/completions', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ model, messages: msgs, temperature: sampling.temperature, top_p: sampling.top_p }),
-        signal
-      });
+      const r = await fetch(base + '/v1/chat/completions', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ model, messages: msgs, temperature: sampling.temperature, top_p: sampling.top_p }), signal });
       if (!r.ok) throw new Error('HTTP ' + r.status);
       replyText = (await r.json()).choices?.[0]?.message?.content || '(no response)';
     }
 
-    chat.messages[chat.messages.length - 1] = {
-      role: 'assistant',
-      content: searchNote + replyText,
-      sources: usedSources
-    };
+    chat.messages[chat.messages.length - 1] = { role: 'assistant', content: searchNote + replyText, sources: usedSources };
   } catch (err) {
-    if (err.name === 'AbortError') {
-      chat.messages[chat.messages.length - 1] = {
-        role: 'assistant',
-        content: replyText ? (searchNote + replyText + '\n\n*(Stopped)*') : '*(Stopped)*',
-        sources: usedSources
-      };
-    } else {
-      chat.messages[chat.messages.length - 1] = { role: 'assistant', content: 'Error: ' + err.message };
-    }
+    if (err.name === 'AbortError') chat.messages[chat.messages.length - 1] = { role: 'assistant', content: replyText ? (searchNote + replyText + '\n\n*(Stopped)*') : '*(Stopped)*', sources: usedSources };
+    else chat.messages[chat.messages.length - 1] = { role: 'assistant', content: 'Error: ' + err.message };
   } finally {
-    isGenerating = false;
-    activeAbortController = null;
-    saveChats();
-    renderSidebar();
-    renderChat();
-    updateSendStopButton();
+    isGenerating = false; activeAbortController = null;
+    saveChats(); renderSidebar(); renderChat(); updateSendStopButton();
     document.getElementById('userInput').focus();
   }
 }
@@ -2866,52 +2187,39 @@ function initApp() {
   document.getElementById('authTabSignIn').addEventListener('click', () => setAuthMode('signin'));
   document.getElementById('authTabSignUp').addEventListener('click', () => setAuthMode('signup'));
   document.getElementById('authSubmitBtn').addEventListener('click', submitAuth);
-  ['authPassword', 'authInviteCode'].forEach(id => {
-    document.getElementById(id).addEventListener('keydown', e => { if (e.key === 'Enter') submitAuth(); });
-  });
+  ['authPassword', 'authInviteCode'].forEach(id => document.getElementById(id).addEventListener('keydown', e => { if (e.key === 'Enter') submitAuth(); }));
 
   document.getElementById('homeNavBtn').addEventListener('click', () => {
     if (isGenerating) stopGeneration();
-    currentView = 'workspace';
-    editingMsgIdx = null;
+    currentView = 'workspace'; editingMsgIdx = null;
     if (window.innerWidth <= 768) sidebarEl.classList.add('collapsed');
     renderSidebar(); renderChat();
   });
   document.getElementById('codeNavBtn').addEventListener('click', () => {
     if (isGenerating) stopGeneration();
-    createNewChat('code');
+    startDraftChat('code');
     if (window.innerWidth <= 768) sidebarEl.classList.add('collapsed');
   });
   document.getElementById('newChatBtn').addEventListener('click', () => {
     if (isGenerating) stopGeneration();
-    createNewChat('normal');
+    startDraftChat('normal');
     if (window.innerWidth <= 768) sidebarEl.classList.add('collapsed');
   });
-  document.getElementById('searchInput').addEventListener('input', (e) => {
-    searchQuery = e.target.value;
-    renderSidebar();
-    if (currentView === 'workspace') renderChat();
-  });
+  document.getElementById('searchInput').addEventListener('input', (e) => { searchQuery = e.target.value; renderSidebar(); if (currentView === 'workspace') renderChat(); });
   document.getElementById('webSearchBtn').addEventListener('click', () => { webSearchActive = !webSearchActive; document.getElementById('webSearchBtn').classList.toggle('active', webSearchActive); });
-  document.getElementById('thinkBtn').addEventListener('click', () => {
-    webSearchSettings.think = !webSearchSettings.think;
-    saveSearchSettings();
-    paintThinkBtn();
-  });
+  document.getElementById('thinkBtn').addEventListener('click', () => { webSearchSettings.think = !webSearchSettings.think; saveSearchSettings(); paintThinkBtn(); });
 
   document.getElementById('attachBtn').addEventListener('click', () => document.getElementById('fileInput').click());
   document.getElementById('fileInput').addEventListener('change', async (e) => {
-    for (const file of e.target.files) {
-      if (file.type.startsWith('image/')) {
-        pendingAttachments.push({ type: 'image', name: file.name, data: await readFileAsDataURL(file), mime: file.type });
-      } else {
-        const text = await readFileAsText(file);
-        const truncated = text.length > MAX_TEXT_ATTACHMENT_CHARS;
-        const capped = truncated ? text.slice(0, MAX_TEXT_ATTACHMENT_CHARS) : text;
-        pendingAttachments.push({ type: 'text', name: file.name, data: capped, truncated, originalLength: text.length });
-        if (truncated) {
-          showToast(`"${file.name}" was trimmed to ${MAX_TEXT_ATTACHMENT_CHARS.toLocaleString()} characters (from ${text.length.toLocaleString()}).`, 'warn', 5500);
-        }
+    const files = Array.from(e.target.files || []);
+    if (!files.length) return;
+    if (!activeChatId) createNewChat(pendingChatMode);
+    for (const file of files) {
+      if (file.type.startsWith('image/')) pendingAttachments.push({ type: 'image', name: file.name, data: await readFileAsDataURL(file), mime: file.type });
+      else {
+        const text = await readFileAsText(file), truncated = text.length > MAX_TEXT_ATTACHMENT_CHARS;
+        pendingAttachments.push({ type: 'text', name: file.name, data: truncated ? text.slice(0, MAX_TEXT_ATTACHMENT_CHARS) : text, truncated, originalLength: text.length });
+        if (truncated) showToast(`"${file.name}" was trimmed to ${MAX_TEXT_ATTACHMENT_CHARS.toLocaleString()} characters (from ${text.length.toLocaleString()}).`, 'warn', 5500);
       }
     }
     renderPendingAttachments(); e.target.value = '';
@@ -2933,12 +2241,7 @@ function initApp() {
   const userInputEl = document.getElementById('userInput');
   userInputEl.addEventListener('input', function() { this.style.height = 'auto'; this.style.height = Math.min(this.scrollHeight, 140) + 'px'; });
   document.getElementById('sendBtn').addEventListener('click', handleSend);
-  userInputEl.addEventListener('keydown', (e) => {
-    if (e.key === 'Enter' && !e.shiftKey) {
-      e.preventDefault();
-      if (!isGenerating) handleSend();
-    }
-  });
+  userInputEl.addEventListener('keydown', (e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); if (!isGenerating) handleSend(); } });
 
   document.addEventListener('click', (e) => {
     if (e.target && e.target.classList.contains('code-copy-btn')) {
@@ -2958,21 +2261,22 @@ function initApp() {
     r.onload = (ev) => {
       try {
         const imported = JSON.parse(ev.target.result);
-        if (Array.isArray(imported)) { chats = imported; saveChats(); flushCloudSync(); renderSidebar(); renderChat(); showToast('Chats imported & synced'); }
+        if (Array.isArray(imported)) { chats = imported; saveChats(); flushCloudSync(); renderSidebar(); renderChat(); showToast('Chats imported'); }
       } catch { showToast('Invalid JSON file.', 'error'); }
       e.target.value = '';
     };
     r.readAsText(file);
   });
 
-  // Auto-sync across devices & check for remote sign-out on focus and every 60s
-  const syncAndVerify = async () => {
-    if (!signedInProfile || !currentUserId || isGenerating) return;
+  const checkSessionAndSync = async () => {
+    if (!signedInProfile || !currentUserId) return;
     if (!(await verifyCurrentSessionActive(currentUserId))) return;
-    await loadCloudUserData(currentUserId, true);
+    if (!isGenerating) await loadCloudUserData(currentUserId, true);
   };
-  window.addEventListener('focus', syncAndVerify);
-  setInterval(syncAndVerify, 60 * 1000);
+  window.addEventListener('focus', checkSessionAndSync);
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') checkSessionAndSync(); });
+  setInterval(() => { if (signedInProfile && currentUserId) verifyCurrentSessionActive(currentUserId); }, 8000);
+  setInterval(() => { if (signedInProfile && currentUserId && !isGenerating) loadCloudUserData(currentUserId, true); }, 30000);
   setInterval(() => { if (signedInProfile) refreshAuthSession(); }, 45 * 60 * 1000);
 
   updateConnectionUIState();
